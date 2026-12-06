@@ -6,7 +6,6 @@ from urllib.parse import quote, urlsplit
 
 from praxis.settings import BootstrapSettings, MigrationSettings, Settings
 
-
 IMAGE_DATA = "/app/data/"
 
 
