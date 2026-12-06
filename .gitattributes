@@ -1,2 +1,5 @@
 # Shell scripts run inside Linux containers; keep LF on every checkout.
 *.sh text eol=lf
+# Evaluation data is identified by the sha256 of its exact bytes (dataset manifest, spent-set
+# ledger): store and check out those bytes unchanged on every platform.
+backend/evals/*.json -text
