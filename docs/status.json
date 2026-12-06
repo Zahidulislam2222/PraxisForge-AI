@@ -58,8 +58,8 @@
     {
       "phase": 10,
       "name": "Lab and handover",
-      "state": "Done except the final archive",
-      "evidence": "Isolated lab, dataset manifest with leakage checks, non-model baseline (0.69 vs 0.873), promotion failure drill, lifecycle drill, assistant operations runbook, case study, handover drill by a second person; the signed evidence manifest is made at the final commit"
+      "state": "Done",
+      "evidence": "Isolated lab, dataset manifest with leakage checks, non-model baseline (0.69 vs 0.873), promotion failure drill, lifecycle drill, assistant operations runbook, case study, handover drill by a second person; signed evidence manifest (98 files) verifiable with ssh-keygen and docs/evidence-signing-key.pub"
     }
   ]
 }
