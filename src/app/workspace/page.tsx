@@ -4,7 +4,7 @@ import { routeMetadata } from "@/lib/site-routing";
 export const metadata = {
   ...routeMetadata(
     `${content.metadata.workspaceTitle} — ${content.brand} ${content.brandSuffix}`,
-    settings.demo.disclaimer,
+    settings.walkthrough.disclaimer,
     "workspace",
   ),
   robots: { index: false, follow: false },

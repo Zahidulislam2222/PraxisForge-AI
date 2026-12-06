@@ -37,10 +37,10 @@
     "port": 4318,
     "host": "0.0.0.0"
   },
-  "demo": {
+  "walkthrough": {
     "workspace": "Atelier Studio",
     "workspaceTag": "AS",
-    "label": "Interactive demo",
+    "label": "Interactive walkthrough",
     "disclaimer": "Synthetic workspace. Actions are simulated; no messages are sent.",
     "date": "Thursday, 15 October",
     "defaultTask": "PF-1042"

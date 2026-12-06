@@ -17,7 +17,12 @@ import {
   CheckCheck,
   Plus,
 } from "lucide-react";
-import { content as c, settings, demoData, statusLabels } from "@/lib/content";
+import {
+  content as c,
+  settings,
+  walkthroughData,
+  statusLabels,
+} from "@/lib/content";
 import { AgentSymbol, ForgeMark } from "./brand";
 import { Reveal } from "./reveal";
 import { Navigation } from "./navigation";
@@ -216,7 +221,7 @@ function Workflow() {
               {active === 2 && (
                 <Link
                   className="approval-preview-link"
-                  href={`${settings.routes.workspace}?task=${settings.demo.defaultTask}`}
+                  href={`${settings.routes.workspace}?task=${settings.walkthrough.defaultTask}`}
                 >
                   {c.ui.reviewAction}
                   <ArrowRight size={15} />
@@ -294,17 +299,17 @@ export function ConsolePreview() {
         <ShieldCheck size={18} />
         <MessageSquare size={18} />
         <span className="preview-bottom-avatar">
-          {settings.demo.workspaceTag}
+          {settings.walkthrough.workspaceTag}
         </span>
       </div>
       <div className="preview-main">
         <div className="preview-topbar">
           <span>
-            {settings.demo.workspace}
+            {settings.walkthrough.workspace}
             <ChevronRight size={12} />
             {c.previewCopy.overview}
           </span>
-          <span className="preview-demo-badge">{c.previewCopy.tag}</span>
+          <span className="preview-walkthrough-badge">{c.previewCopy.tag}</span>
         </div>
         <div className="preview-content">
           <div className="preview-welcome">
@@ -348,7 +353,7 @@ export function ConsolePreview() {
             </span>
           </div>
           <div className="preview-table">
-            {demoData.tasks.slice(0, 3).map((task, i) => (
+            {walkthroughData.tasks.slice(0, 3).map((task, i) => (
               <Link
                 href={`${settings.routes.workspace}?task=${task.id}`}
                 className="preview-task"

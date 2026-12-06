@@ -3,8 +3,8 @@
   "brandSuffix": "AI",
   "metadata": {
     "title": "PraxisForge AI — Intelligence, with intention.",
-    "description": "A considered approach to AI operations. Explore specialist agents, human approvals, and verifiable outcomes in the PraxisForge AI design preview.",
-    "workspaceTitle": "Agency workspace demo",
+    "description": "A considered approach to AI operations. Explore specialist agents, human approvals, and verifiable outcomes in the PraxisForge AI interactive walkthrough.",
+    "workspaceTitle": "Agency workspace walkthrough",
     "operationsTitle": "Private operations",
     "principlesTitle": "Our principles"
   },
@@ -39,14 +39,14 @@
     "menu": "Open navigation",
     "closeMenu": "Close navigation",
     "viewRun": "View run",
-    "resetDemo": "Reset demo",
+    "resetWalkthrough": "Reset walkthrough",
     "allTasks": "All tasks",
     "needsApproval": "Needs approval",
     "completed": "Completed",
     "blocked": "Blocked",
     "unknown": "Needs reconciliation",
-    "approve": "Approve in demo",
-    "reject": "Reject in demo",
+    "approve": "Approve in walkthrough",
+    "reject": "Reject in walkthrough",
     "close": "Close",
     "search": "Search tasks",
     "evidence": "Evidence",
@@ -56,7 +56,7 @@
     "knowledge": "Knowledge",
     "agents": "Agents",
     "workspace": "Workspace",
-    "demoNotice": "Design preview",
+    "walkthroughNotice": "Interactive walkthrough",
     "selected": "Selected",
     "noResults": "No tasks match your search.",
     "clearSearch": "Clear search",
@@ -69,15 +69,15 @@
     "operation": "Operation",
     "message": "Message",
     "approval": "Approval",
-    "approvedNotice": "Demo approval recorded. The simulated receipt is ready; no email was sent.",
-    "rejectedNotice": "Proposal rejected in this demo. No email was sent.",
-    "resetNotice": "Demo restored to its original state.",
-    "simulateRequest": "Choose a sample request",
+    "approvedNotice": "Walkthrough approval recorded. The simulated receipt is ready; no email was sent.",
+    "rejectedNotice": "Proposal rejected in this walkthrough. No email was sent.",
+    "resetNotice": "Walkthrough restored to its original state.",
+    "simulateRequest": "Choose an example request",
     "reducedMotion": "Reduced motion is on",
-    "demoOnly": "Demo only",
+    "walkthroughOnly": "Walkthrough only",
     "comingLater": "Planned capability",
     "rejected": "Rejected",
-    "sourceUnavailable": "Source preview unavailable in this demo",
+    "sourceUnavailable": "Source excerpt unavailable in this walkthrough",
     "mainNavigation": "Main navigation",
     "mobileNavigation": "Mobile navigation",
     "openConsole": "Owner console",
@@ -95,7 +95,7 @@
     "label": "HERMES-POWERED · SELF-HOSTED",
     "caption": "Many minds. One considered system.",
     "scroll": "SCROLL TO EXPLORE",
-    "preview": "The Agency Operations preview"
+    "preview": "The Agency Operations walkthrough"
   },
   "intro": {
     "eyebrow": "01 / THE OPERATING PRINCIPLE",
@@ -232,8 +232,8 @@
     "title": "The whole picture.",
     "italic": "Without the noise.",
     "description": "Requests, specialist agents, approvals, and evidence. A calm place to see what needs you—and what is already in hand.",
-    "cta": "Step inside the demo",
-    "note": "A fully interactive frontend preview with synthetic client data."
+    "cta": "Step inside the walkthrough",
+    "note": "A fully interactive walkthrough with synthetic client data."
   },
   "control": {
     "eyebrow": "05 / CONSIDERED AT EVERY LAYER",
@@ -261,7 +261,7 @@
   "integrations": {
     "eyebrow": "DESIGNED TO WORK WHERE YOU WORK",
     "title": "Familiar tools. A more connected workflow.",
-    "note": "Initial connector targets. This frontend preview does not connect to your accounts.",
+    "note": "Connectors run in the operations console. This walkthrough does not connect to your accounts.",
     "items": ["Gmail", "Google Drive", "Telegram", "Twenty CRM"]
   },
   "closing": {
@@ -274,7 +274,7 @@
   "footer": {
     "description": "A Hermes-powered agent operations & engineering platform.",
     "credit": "Independently built. Powered by Nous Research’s Hermes Agent.",
-    "status": "Public preview · 2026",
+    "status": "Public website · 2026",
     "copyright": "© 2026 PraxisForge AI",
     "principles": "Design principles",
     "hermes": "Meet Hermes",
@@ -299,7 +299,7 @@
             "route": "pricing"
           },
           {
-            "label": "Interactive demo",
+            "label": "Interactive walkthrough",
             "route": "workspace"
           }
         ]
@@ -382,7 +382,7 @@
     "title": "Ambitious systems.",
     "italic": "Honest boundaries.",
     "intro": "We are building toward useful AI operations with the discipline that consequential work deserves.",
-    "notice": "The public workspace uses synthetic data and simulated actions. The authenticated owner pilot adds durable knowledge, tasks and approvals; live CPU performance is still under review. External delivery and independent customer isolation remain future milestones.",
+    "notice": "The walkthrough uses synthetic data and simulated actions. The operations console runs durable knowledge, tasks, approvals and owner-controlled Gmail, Drive and Telegram connectors in production. Open customer onboarding is planned.",
     "items": [
       {
         "title": "Intention before execution",
@@ -424,10 +424,10 @@
     "agentHeading": "Your specialist team",
     "agentDescription": "Purposeful roles. Clear handoffs. Explore each agent’s focus.",
     "knowledgeHeading": "A source for every next step",
-    "knowledgeDescription": "Illustrative workspace knowledge. Source previews are synthetic.",
+    "knowledgeDescription": "Illustrative workspace knowledge. Source excerpts are synthetic.",
     "connectionsHeading": "The tools behind the work",
-    "connectionsDescription": "Connector design preview. No accounts are connected in this release.",
-    "approvalHint": "Review the exact proposed message below. This action affects only the synthetic demo.",
+    "connectionsDescription": "Connector overview. The walkthrough connects no accounts; connected accounts are managed in the operations console.",
+    "approvalHint": "Review the exact proposed message below. This action affects only this walkthrough.",
     "recent": "Recent activity",
     "sources": "Supporting sources",
     "task": "Task",
@@ -436,18 +436,18 @@
     "assigned": "Assigned to",
     "viewSources": "Inspect sources",
     "backToTasks": "Back to tasks",
-    "receiptBody": "This demo receipt illustrates the evidence an execution system should retain. No external provider was contacted.",
+    "receiptBody": "This example receipt shows the evidence an execution system should retain. No external provider was contacted.",
     "receiptId": "SIMULATED-RECEIPT",
     "emptyFilter": "There are no tasks in this view.",
-    "recorded": "Demo action recorded",
+    "recorded": "Walkthrough action recorded",
     "newRequestHeading": "A useful place to start.",
     "newRequestBody": "Choose a synthetic agency request to inspect its task, context, and proposed action."
   },
   "previewCopy": {
     "overview": "Overview",
-    "tag": "SYNTHETIC DEMO",
+    "tag": "INTERACTIVE WALKTHROUGH",
     "date": "THURSDAY, 15 OCTOBER",
-    "explore": "Explore demo",
+    "explore": "Explore the walkthrough",
     "metrics": ["Tasks in view", "Needs your approval", "Verified outcomes"],
     "details": [
       "shared workspace",

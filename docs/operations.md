@@ -58,8 +58,20 @@ After any rotation forced by exposure, also follow the incident steps above (rev
 - **Refresh or remove knowledge.** Edit or delete the entry in the knowledge file, bump `version`, run `python backend/evals/dataset_check.py` (no held-out question may leak into the maintained phrases) and the development assistant evaluation (`backend/evals/assistant_eval.py` on `assistant-cases.json`) in the test stack, then ship it in the next core release. A removed entry disappears from answers and citations when that release starts; nothing is cached outside the release.
 - **Gate before the public widget is shown.** A fresh blind held-out set registered in `backend/evals/heldout-ledger.json` before its run must pass its thresholds. Public v4 failed on 6 December 2026 (answerable 0.50), so the public widget stays hidden; the signed-in and administrator assistants answer only from cited maintained entries or give the fallback.
 
-## Planned observability
+## Observability: in place and planned
 
-Add redacted request correlation and end-to-end traces across API, queue, roles, approval and receipt. Export aggregate admission/lease-age/recovery/error metrics, resource utilization, inference queue/service times and backup freshness. Build alerts from measured availability/error-budget burn, stalled work and recovery failures. Do not publish text, email addresses or tenant identifiers as metric labels.
+**In place (release 14):**
 
-Automated alert delivery, on-call coverage, synthetic monitoring history and aggregate latency distributions are not currently established. The [future SLO](scalability-slo.md) specifies measurement before availability claims; [evaluation](evaluation.md) separates business correctness from service uptime.
+- JSON logs with request correlation IDs.
+- Prometheus metrics at `/api/metrics` (administrator only).
+- A workspace health view with objectives.
+- Alerts for a stopped worker or executor, a stuck queue, a late schedule, an action referred to a person and a connector that needs reconnecting. A stopped worker, a stuck queue, a late schedule and a reconnect request are sent to the operator's paired Telegram chat. A stopped executor cannot send its own alert, so it shows on the Health tab and in metrics. A live delivery was proven on 6 December 2026: the alert was raised 3 min 19 s after the worker stopped and resolved 15 s after it came back.
+
+**Planned:**
+
+- End-to-end traces across API, queue, roles, approval and receipt.
+- A continuous external availability check and 30-day error-budget dashboards.
+- Backup-freshness alerts once backups are scheduled.
+- On-call routing beyond the single operator.
+
+No text, email address or tenant identifier is used as a metric label. The [SLO page](scalability-slo.md) defines how availability will be measured before any attainment is published. [Evaluation](evaluation.md) keeps business correctness separate from uptime.

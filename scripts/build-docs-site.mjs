@@ -43,7 +43,7 @@ marked.use({ renderer: { html: ({ text }) => escape(text) } });
 const nav = pages
   .map(
     (page) =>
-      `<a href="/${page.slug === "index" ? "" : page.slug}">${escape(page.slug === "index" ? "Overview" : page.slug.replaceAll("-", " "))}</a>`,
+      `<a href="/${page.slug === "index" ? "" : page.slug}">${escape(page.slug === "index" ? "Home" : page.slug.replaceAll("-", " "))}</a>`,
   )
   .join("");
 const shell = (
@@ -52,7 +52,7 @@ const shell = (
 ) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(title)} · PraxisForge AI docs</title><link rel="stylesheet" href="/style.css"></head>
 <body><header><strong>PraxisForge AI</strong> documentation</header><nav aria-label="Documents">${nav}<a href="/status">status</a></nav><main id="main">${body}</main>
-<footer>Owner-operated demo with synthetic data. Generated from the public repository.</footer></body></html>`;
+<footer>PraxisForge AI engineering documentation. Live and planned work are labelled separately. Generated from the public repository.</footer></body></html>`;
 
 for (const page of pages) {
   const markdown = readFileSync(page.source, "utf8")

@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-06",
+  "updated": "2026-12-07",
   "phases": [
     {
       "phase": 1,
@@ -35,7 +35,7 @@
       "phase": 6,
       "name": "Agency connectors",
       "state": "Live",
-      "evidence": "Gmail, Drive and Telegram connectors behind the executor with owner-controlled boundaries; tested with fake providers and owner test accounts"
+      "evidence": "Gmail, Drive and Telegram connectors behind the executor with owner-controlled boundaries; tested with provider simulators and owner-controlled accounts"
     },
     {
       "phase": 7,
@@ -47,7 +47,7 @@
       "phase": 8,
       "name": "Evaluation and recovery",
       "state": "Done with open items",
-      "evidence": "Workflow evaluation 0.873 (missed the 0.90 target); public assistant failed (widget hidden); adversarial suite 90/90; restore and failure drills passed; export and retention purge; base-image security update shipped in release 11 (core 2 critical without an upstream fix, web server 0 critical). Open: scheduled backups (accepted risk: recovery point not bounded)"
+      "evidence": "Workflow evaluation 0.873 (missed the 0.90 target); public assistant failed (widget hidden); adversarial suite 90/90; restore and failure drills passed; export and retention purge; base-image security update shipped in release 11 (core 2 critical without an upstream fix, web server 0 critical). Open: scheduled backups (owner-accepted risk: recovery point not bounded until scheduled; first item on the roadmap)"
     },
     {
       "phase": 9,
@@ -59,7 +59,12 @@
       "phase": 10,
       "name": "Lab and handover",
       "state": "Done",
-      "evidence": "Isolated lab, dataset manifest with leakage checks, non-model baseline (0.69 vs 0.873), promotion failure drill, lifecycle drill, assistant operations runbook, case study, handover drill by a second person; signed evidence manifest (98 files) verifiable with ssh-keygen and docs/evidence-signing-key.pub"
+      "evidence": "Isolated lab, dataset manifest with leakage checks, non-model baseline (0.69 vs 0.873), promotion failure drill, lifecycle drill, assistant operations runbook, case study, handover drill by a fresh-context agent using only the public docs (10 documentation defects found and fixed); signed evidence manifest (98 files) verifiable with ssh-keygen and docs/evidence-signing-key.pub"
     }
-  ]
+  ],
+  "release": {
+    "number": 14,
+    "date": "2026-12-07",
+    "summary": "Website copy and documentation refresh on release 11's core (unchanged)"
+  }
 }

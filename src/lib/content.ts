@@ -1,6 +1,6 @@
 import { z } from "zod";
 import rawContent from "@/data/content.json";
-import rawDemo from "@/data/demo.json";
+import rawWalkthrough from "@/data/walkthrough.json";
 import rawOperations from "@/data/operations.json";
 import rawConfig from "../../config/frontend.json";
 import { routeKeySchema } from "./site-pages";
@@ -65,7 +65,7 @@ const settingsSchema = z.object({
     heroParallax: z.number().nonnegative(),
   }),
   preview: z.object({ port: z.number().int().positive(), host: z.string() }),
-  demo: z.object({
+  walkthrough: z.object({
     workspace: z.string(),
     workspaceTag: z.string(),
     label: z.string(),
@@ -120,15 +120,15 @@ export const content = {
       .parse(rawContent.footer.groups),
   },
 };
-export const demoData = z
+export const walkthroughData = z
   .object({
     tasks: z.array(taskSchema),
     sources: z.array(sourceSchema),
     connections: z.array(connectionSchema),
   })
-  .parse(rawDemo);
-export type DemoTask = z.infer<typeof taskSchema>;
-export type TaskStatus = DemoTask["status"];
+  .parse(rawWalkthrough);
+export type WalkthroughTask = z.infer<typeof taskSchema>;
+export type TaskStatus = WalkthroughTask["status"];
 export type WorkspaceView =
   "overview" | "approvals" | "agents" | "knowledge" | "connections";
 export const statusLabels: Record<TaskStatus, string> = {

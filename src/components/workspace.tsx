@@ -28,13 +28,17 @@ import { Brand, ForgeMark, AgentSymbol } from "./brand";
 import {
   content as c,
   settings,
-  demoData,
+  walkthroughData,
   statusLabels,
-  type DemoTask,
+  type WalkthroughTask,
   type TaskStatus,
   type WorkspaceView,
 } from "@/lib/content";
-import { decideProposal, summarizeTasks, visibleTasks } from "@/lib/demo";
+import {
+  decideProposal,
+  summarizeTasks,
+  visibleTasks,
+} from "@/lib/walkthrough";
 
 const views: {
   id: WorkspaceView;
@@ -71,7 +75,7 @@ function DetailDialog({
   onDecision,
   onKnowledge,
 }: {
-  task: DemoTask | undefined;
+  task: WalkthroughTask | undefined;
   onClose: () => void;
   onDecision: (id: string, decision: "approve" | "reject") => void;
   onKnowledge: (sourceId: string) => void;
@@ -211,7 +215,7 @@ function DetailDialog({
               <div className="evidence-list">
                 <p className="eyebrow">{c.workspaceCopy.sources}</p>
                 {task.sources.map((source, i) => {
-                  const record = demoData.sources.find(
+                  const record = walkthroughData.sources.find(
                     (item) => item.name === source,
                   );
                   return (
@@ -227,7 +231,7 @@ function DetailDialog({
                         <strong>{source}</strong>
                         <span>
                           {record
-                            ? `${c.ui.demoOnly} · ${c.ui.source}`
+                            ? `${c.ui.walkthroughOnly} · ${c.ui.source}`
                             : c.ui.sourceUnavailable}
                         </span>
                       </div>
@@ -252,14 +256,14 @@ function DetailDialog({
                   </li>
                 ))}
                 {task.status === "completed" &&
-                  task.id === settings.demo.defaultTask && (
+                  task.id === settings.walkthrough.defaultTask && (
                     <li>
                       <span>
                         <Check size={12} />
                       </span>
                       <div>
                         <strong>{c.workspaceCopy.recorded}</strong>
-                        <p>{c.ui.demoOnly}</p>
+                        <p>{c.ui.walkthroughOnly}</p>
                       </div>
                     </li>
                   )}
@@ -270,7 +274,7 @@ function DetailDialog({
             <p>
               {task.status === "approval"
                 ? c.workspaceCopy.approvalHint
-                : settings.demo.disclaimer}
+                : settings.walkthrough.disclaimer}
             </p>
             {task.status === "approval" && (
               <div>
@@ -301,7 +305,7 @@ export function Workspace() {
   const [viewOverride, setView] = useState<WorkspaceView | undefined>(
     undefined,
   );
-  const [tasks, setTasks] = useState<DemoTask[]>(demoData.tasks);
+  const [tasks, setTasks] = useState<WalkthroughTask[]>(walkthroughData.tasks);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<TaskStatus | "all">("all");
   const [selectionOverride, setSelected] = useState<string | null | undefined>(
@@ -309,7 +313,7 @@ export function Workspace() {
   );
   const [notice, setNotice] = useState("");
   const [picker, setPicker] = useState(false);
-  const [sourceId, setSourceId] = useState(demoData.sources[0].id);
+  const [sourceId, setSourceId] = useState(walkthroughData.sources[0].id);
   const [agentId, setAgentId] = useState(c.agents[0].id);
   const location = useSyncExternalStore(
     subscribeLocation,
@@ -334,8 +338,8 @@ export function Workspace() {
   );
   const summary = summarizeTasks(tasks);
   const source =
-    demoData.sources.find((item) => item.id === sourceId) ||
-    demoData.sources[0];
+    walkthroughData.sources.find((item) => item.id === sourceId) ||
+    walkthroughData.sources[0];
   const agent = c.agents.find((item) => item.id === agentId) || c.agents[0];
   function navigate(next: WorkspaceView) {
     setView(next);
@@ -351,7 +355,7 @@ export function Workspace() {
     );
   }
   function reset() {
-    setTasks(demoData.tasks);
+    setTasks(walkthroughData.tasks);
     setSelected(null);
     setFilter("all");
     setQuery("");
@@ -362,10 +366,10 @@ export function Workspace() {
       <aside className="workspace-sidebar">
         <Brand light />
         <div className="workspace-switcher">
-          <span>{settings.demo.workspaceTag}</span>
+          <span>{settings.walkthrough.workspaceTag}</span>
           <div>
-            <strong>{settings.demo.workspace}</strong>
-            <small>{settings.demo.label}</small>
+            <strong>{settings.walkthrough.workspace}</strong>
+            <small>{settings.walkthrough.label}</small>
           </div>
           <ChevronRight size={15} />
         </div>
@@ -390,7 +394,7 @@ export function Workspace() {
         <div className="sidebar-bottom">
           <div>
             <ForgeMark />
-            <p>{settings.demo.disclaimer}</p>
+            <p>{settings.walkthrough.disclaimer}</p>
           </div>
           <Link href="/">
             <ArrowLeft size={16} />
@@ -401,20 +405,20 @@ export function Workspace() {
       <div className="workspace-main">
         <header className="workspace-topbar">
           <div>
-            <span>{settings.demo.workspace}</span>
+            <span>{settings.walkthrough.workspace}</span>
             <ChevronRight size={13} />
             <strong>{views.find((v) => v.id === view)?.label}</strong>
           </div>
           <div>
-            <span className="workspace-demo-tag">
+            <span className="workspace-walkthrough-tag">
               <i />
-              {settings.demo.label}
+              {settings.walkthrough.label}
             </span>
             <button
               className="icon-button"
               onClick={reset}
-              aria-label={c.ui.resetDemo}
-              title={c.ui.resetDemo}
+              aria-label={c.ui.resetWalkthrough}
+              title={c.ui.resetWalkthrough}
             >
               <RotateCcw size={17} />
             </button>
@@ -428,10 +432,12 @@ export function Workspace() {
               {c.ui.backHome}
             </Link>
           </div>
-          <p className="workspace-demo-notice">{settings.demo.disclaimer}</p>
+          <p className="workspace-walkthrough-notice">
+            {settings.walkthrough.disclaimer}
+          </p>
           <div className="workspace-page-title">
             <div>
-              <p className="eyebrow">{settings.demo.date}</p>
+              <p className="eyebrow">{settings.walkthrough.date}</p>
               <h1>
                 {view === "overview"
                   ? c.workspaceCopy.greeting
@@ -486,7 +492,7 @@ export function Workspace() {
                 <h2>{c.workspaceCopy.newRequestHeading}</h2>
                 <p>{c.workspaceCopy.newRequestBody}</p>
               </div>
-              {demoData.tasks.map((task) => (
+              {walkthroughData.tasks.map((task) => (
                 <button
                   key={task.id}
                   onClick={() => {
@@ -628,7 +634,7 @@ export function Workspace() {
                   </span>
                   <span>
                     <ShieldCheck size={13} />
-                    {c.ui.demoOnly}
+                    {c.ui.walkthroughOnly}
                   </span>
                 </div>
               </section>
@@ -673,7 +679,7 @@ export function Workspace() {
                       <ArrowUpRight size={17} />
                     </button>
                   </div>
-                  {demoData.sources.map((item) => (
+                  {walkthroughData.sources.map((item) => (
                     <button
                       key={item.id}
                       onClick={() => {
@@ -737,7 +743,7 @@ export function Workspace() {
           {view === "knowledge" && (
             <section className="knowledge-grid">
               <nav aria-label="Knowledge sources">
-                {demoData.sources.map((item) => (
+                {walkthroughData.sources.map((item) => (
                   <button
                     key={item.id}
                     className={sourceId === item.id ? "active" : ""}
@@ -765,7 +771,7 @@ export function Workspace() {
                 </span>
                 <h2>{source.name}</h2>
                 <p className="source-owner">
-                  {source.client} · {c.ui.demoOnly}
+                  {source.client} · {c.ui.walkthroughOnly}
                 </p>
                 <div className="source-excerpt">
                   <p>{source.excerpt}</p>
@@ -779,7 +785,7 @@ export function Workspace() {
           )}
           {view === "connections" && (
             <section className="connection-grid">
-              {demoData.connections.map((connection, i) => (
+              {walkthroughData.connections.map((connection, i) => (
                 <article className="connection-card" key={connection.name}>
                   <div>
                     <span className={`integration-icon integration-${i}`}>

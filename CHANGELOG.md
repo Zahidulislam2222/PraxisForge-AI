@@ -2,6 +2,15 @@
 
 This history records public capability changes. Deployment identifiers, private infrastructure, individual task records and sensitive operational incidents are intentionally excluded.
 
+## 2026-12-07 — Website and documentation releases (releases 12 to 14)
+
+- The public sample workspace is now the **Interactive walkthrough**. Code, data and tests were renamed to match.
+- The status, changelog and capabilities pages now describe the current release. Live, operator-only and planned items are labelled separately. Earlier text that called external delivery "not configured" was replaced, because Gmail, Drive and Telegram have been live since release 09.
+- Policy pages were refreshed (updated 7 December 2026). The privacy notice now names the connector providers and the owner export. The accessibility label states the WCAG 2.2 AA design target.
+- New [overview for clients and developers](docs/overview.md). Rewritten [roadmap](docs/roadmap.md) and [scalability and SLO](docs/scalability-slo.md), with measured load and recovery results, the 99% objective and its error budget, and staged growth to 1,000,000+ concurrent users. [Privacy and legal](docs/privacy-legal.md) is updated for current US state law and EU AI Act dates.
+- Release 14 corrects public claims that an independent review found: automatic operator alerts are named as the only messages sent without approval, the operations console is described as production, and the release number is current.
+- Website only: every core service kept its identity through all three releases. Each was verified by byte parity of all 140 deployed files, and the previous website stayed ready for rollback.
+
 ## 2026-12-06 — Security and usability release (release 11)
 
 - Refreshed the pinned Python and Nginx base images with current security updates and removed the package installer (pip, setuptools) from the runtime image. Known critical findings fell from 3 to 2 in the core image (both without an upstream Debian fix yet) and from 6 to 0 in the web server image.

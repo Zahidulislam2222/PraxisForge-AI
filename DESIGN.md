@@ -32,7 +32,7 @@ Use tokens by role, not by appearance.
 
 ## Components and states
 
-Buttons have a base class and ivory, dark and outline variants. Navigation, footer, editorial page sections (cards, steps, rows, FAQ, timeline, prose), the contact card, reveal-on-scroll wrapper, the public demo workspace and the authenticated operations console with its knowledge and memory panels live in `src/components/`. Knowledge answers keep four distinct states: answered with citations, insufficient evidence, a stale citation (the cited version changed) and unavailable. Reuse these before adding a component.
+Buttons have a base class and ivory, dark and outline variants. Navigation, footer, editorial page sections (cards, steps, rows, FAQ, timeline, prose), the contact card, reveal-on-scroll wrapper, the public interactive walkthrough and the authenticated operations console with its knowledge and memory panels live in `src/components/`. Knowledge answers keep four distinct states: answered with citations, insufficient evidence, a stale citation (the cited version changed) and unavailable. Reuse these before adding a component.
 
 Every interactive element needs visible hover, keyboard focus and disabled states. Focus uses the shared `:focus-visible` outline; never remove it. Every data view needs explicit loading, empty, error and unavailable states. Outcomes are always shown as distinct states: completed, failed, blocked, cancelled and uncertain must never share one style.
 

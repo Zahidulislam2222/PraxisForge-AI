@@ -28,22 +28,22 @@ One release was rolled back on its first attempt (below) and shipped on the seco
 
 ## Results, with their limits
 
-| What | Result | Limit |
-| --- | --- | --- |
-| Workflow evaluation, 100 frozen cases × 3 runs | 0.873 (Wilson 0.831–0.906); 51/51 unsupported requests refused | Missed the 0.90 target, mostly by over-refusing |
-| Same cases, a non-model template baseline | 0.69; it can never refuse | The draft grader barely separates good drafts from a copy of the evidence |
-| Public help assistant, blind set | 0.50 answerable | Failed; the public widget stays hidden |
-| Adversarial suite (53 tests, 7 categories) | 90/90 runs, no unauthorized action observed | Not a proof that none is possible |
-| Load test, 500 simulated users on one PC | 0 errors at about 30 requests/s; p95 14 s for reads | Saturated in a single API process; not a capacity guarantee |
-| Restore drill | Clean restore and verification in seconds; application start about a minute | RPO is not bounded: backups are not yet scheduled |
+| What                                           | Result                                                                      | Limit                                                                     |
+| ---------------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Workflow evaluation, 100 frozen cases × 3 runs | 0.873 (Wilson 0.831–0.906); 51/51 unsupported requests refused              | Missed the 0.90 target, mostly by over-refusing                           |
+| Same cases, a non-model template baseline      | 0.69; it can never refuse                                                   | The draft grader barely separates good drafts from a copy of the evidence |
+| Public help assistant, blind set               | 0.50 answerable                                                             | Failed; the public widget stays hidden                                    |
+| Adversarial suite (53 tests, 7 categories)     | 90/90 runs, no unauthorized action observed                                 | Not a proof that none is possible                                         |
+| Load test, 500 simulated users on one PC       | 0 errors at about 30 requests/s; p95 14 s for reads                         | Saturated in a single API process; not a capacity guarantee               |
+| Restore drill                                  | Clean restore and verification in seconds; application start about a minute | RPO is not bounded: backups are not yet scheduled                         |
 
 ## Five incidents and what they taught
 
-- **The model ran at a fifth of a token per second in production.** Ollama chose more threads than the container's CPU quota, and throttling made every call crawl. The release was rolled back on the verified pre-upgrade copy with no business writes lost. Pinning the thread count to the quota took the model from about 0.1 to 8 tokens per second, and the release then shipped. *Lesson: measure inference inside the real resource limits, not just whether it succeeds.*
-- **A rollback backup could not restore a database using pgvector.** The restore ran as the application role, which may not create extensions. A wrapper now creates the extension as the superuser first. *Lesson: rehearse the rollback path as hard as the upgrade path.*
-- **Semantic search was silently off in production.** Production passed only a precomputed query vector, and that call shape never matched the stored embedding model, so only keyword ranking answered. Tests had used a different call shape. The release gate caught it with a real knowledge probe. *Lesson: test the call shape production uses; a fallback that still answers can hide a dead primary path.*
-- **A fresh review stopped the real-mailbox connector before release.** Mail sync downloaded every new message before checking the test marker, anyone could inject mail by using the marker, and the consent callback trusted a link finished in another browser. The fixes filter at the mail search itself, read metadata before content, and bind consent to a one-time cookie. *Lesson: with someone's real mailbox, enforce the boundary before the data is fetched.*
-- **The help assistant failed its own evaluation gate several times.** Each failure was recorded, its held-out set was spent, and the public widget was never shown. *Lesson: publish the failed number; a gate you are allowed to skip is not a gate.*
+- **The model ran at a fifth of a token per second in production.** Ollama chose more threads than the container's CPU quota, and throttling made every call crawl. The release was rolled back on the verified pre-upgrade copy with no business writes lost. Pinning the thread count to the quota took the model from about 0.1 to 8 tokens per second, and the release then shipped. _Lesson: measure inference inside the real resource limits, not just whether it succeeds._
+- **A rollback backup could not restore a database using pgvector.** The restore ran as the application role, which may not create extensions. A wrapper now creates the extension as the superuser first. _Lesson: rehearse the rollback path as hard as the upgrade path._
+- **Semantic search was silently off in production.** Production passed only a precomputed query vector, and that call shape never matched the stored embedding model, so only keyword ranking answered. Tests had used a different call shape. The release gate caught it with a real knowledge probe. _Lesson: test the call shape production uses; a fallback that still answers can hide a dead primary path._
+- **A fresh review stopped the real-mailbox connector before release.** Mail sync downloaded every new message before checking the test marker, anyone could inject mail by using the marker, and the consent callback trusted a link finished in another browser. The fixes filter at the mail search itself, read metadata before content, and bind consent to a one-time cookie. _Lesson: with someone's real mailbox, enforce the boundary before the data is fetched._
+- **The help assistant failed its own evaluation gate several times.** Each failure was recorded, its held-out set was spent, and the public widget was never shown. _Lesson: publish the failed number; a gate you are allowed to skip is not a gate._
 
 ## What I would do differently
 

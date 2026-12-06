@@ -82,8 +82,8 @@
           "layout": "rows",
           "items": [
             {
-              "title": "A public design preview",
-              "body": "The interactive workspace uses synthetic client records. Filters, task details and approval interactions demonstrate the experience; its actions are simulated.",
+              "title": "An interactive walkthrough",
+              "body": "The interactive workspace uses synthetic client records. Filters, task details and approval interactions show the experience; its actions are simulated.",
               "status": "available",
               "link": {
                 "label": "Open the synthetic workspace",
@@ -92,7 +92,7 @@
             },
             {
               "title": "An authenticated operations core",
-              "body": "The owner-operated core implements text knowledge, durable tasks, exact approvals and internal receipts. It is a bounded implementation under verification, with no public registration.",
+              "body": "The operations console runs knowledge, durable tasks, exact approvals, receipts, schedules and alerts in production. Access is by invitation with two-step sign-in; there is no public registration.",
               "status": "limited",
               "link": {
                 "label": "Open operations sign-in",
@@ -100,9 +100,9 @@
               }
             },
             {
-              "title": "External tools, deliberately later",
-              "body": "Email delivery, connected drives, messaging and third-party CRM writes are planned connector work. Familiar tool names describe the direction, not an active account connection.",
-              "status": "planned",
+              "title": "External tools, behind approval",
+              "body": "Gmail, Google Drive and Telegram are connected for owner-controlled accounts. Every outgoing message needs an exact approval, and a separate executor sends it once. The only automatic messages are operator alerts.",
+              "status": "limited",
               "link": {
                 "label": "See capability boundaries",
                 "route": "features"
@@ -140,7 +140,7 @@
       "eyebrow": "Capabilities and boundaries",
       "title": "Useful capability.",
       "accent": "Visible limits.",
-      "intro": "Explore what the interface demonstrates, what the bounded core implements and where the product is heading.",
+      "intro": "What the walkthrough shows, what the operations console runs in production and what is planned next.",
       "sections": [
         {
           "id": "current-capabilities",
@@ -152,81 +152,87 @@
               "body": "Inspect tasks, sources, agents and approval states through a focused interface. The public workspace makes the workflow explorable with synthetic records.",
               "status": "available",
               "link": {
-                "label": "Try the design preview",
+                "label": "Try the walkthrough",
                 "route": "workspace"
               }
             },
             {
-              "title": "Versioned text knowledge",
-              "body": "The bounded core stores source text with versions and content hashes. Drafts reference the selected evidence so a reviewer can check what informed them.",
+              "title": "Knowledge with hybrid search",
+              "body": "Sources are versioned and hashed. Search combines keywords and vectors, filtered by permission, and drafts cite the evidence they used.",
               "status": "limited"
             },
             {
               "title": "Durable task history",
-              "body": "Requests, attempts, stages and outcomes are recorded in the core. Failure and cancellation remain visible instead of disappearing behind an optimistic success message.",
+              "body": "Requests, batches, attempts and outcomes are recorded in PostgreSQL. Retries back off, failures land in a dead-letter list, and nothing disappears behind an optimistic message.",
               "status": "limited"
             },
             {
               "title": "Exact approval envelopes",
-              "body": "Approval binds the task, actor, workspace, account, recipient, draft, commitments, source hashes and expiry. The core rejects changes that no longer match the reviewed proposal.",
+              "body": "A person approves the SHA-256 digest of an exact action. The database refuses any change, and a separate executor rechecks everything before sending.",
               "status": "limited"
             },
             {
-              "title": "Internal commitments and receipts",
-              "body": "Approved internal work records its draft and commitments with a receipt. A downloaded JSON artifact retains the approved action and evidence references.",
+              "title": "Receipts and workspace export",
+              "body": "Approved work records its draft, commitments and receipt together. Owners can download a JSON export of their workspace.",
               "status": "limited"
             },
             {
               "title": "Three specialist roles",
-              "body": "Coordinator, researcher and operator responsibilities run through a bounded Hermes integration. Inference uses a configured local model, with external tools disabled in this implementation.",
+              "body": "Coordinator, researcher and operator roles run through a bounded Hermes integration on a local model, with general tools and network access disabled.",
               "status": "limited"
             }
           ],
-          "intro": "Available means you can explore it in the public preview. Limited means it exists in the owner-operated core and is not an unrestricted public service."
+          "intro": "Available means anyone can use it in the walkthrough. Limited means it runs in production in the operations console for the operator and invited members."
         },
         {
           "id": "connector-roadmap",
-          "title": "Connections must earn their place.",
+          "title": "Connections behind approval.",
           "layout": "rows",
           "items": [
             {
-              "title": "Email delivery",
-              "body": "Sending from a real mailbox will need scoped authorization, account selection, exact-message approval and a verifiable provider outcome. No external email is sent by the current core.",
-              "status": "planned",
-              "meta": "Mailbox connectors"
+              "title": "Gmail",
+              "body": "Reads only marked messages and sends only an approved email, through a separate executor that never resends. Limited to owner-controlled recipients in this release.",
+              "status": "limited",
+              "meta": "Live, owner-controlled"
             },
             {
-              "title": "Connected document libraries",
-              "body": "Account-authorized file discovery and ingestion are future work. Current knowledge input is bounded text; a connected-drive logo is not evidence that files are being synchronized.",
-              "status": "planned",
-              "meta": "Drive and document connectors"
+              "title": "Google Drive",
+              "body": "Uploads and reads only files this application created. Editing Docs, Sheets or Slides is not offered.",
+              "status": "limited",
+              "meta": "Live, owner-controlled"
             },
             {
-              "title": "Messaging and CRM platforms",
-              "body": "Third-party channels and CRM writes remain separate integration milestones. Current commitments are internal platform records, not synchronized records in an external CRM.",
+              "title": "Telegram",
+              "body": "Paired by a one-time code and used for operator alerts. A live alert was delivered during a worker-stop drill.",
+              "status": "limited",
+              "meta": "Live, owner-controlled"
+            },
+            {
+              "title": "CRM platforms",
+              "body": "A real CRM connector needs its own scopes, reconciliation and tests. Today a self-hosted simulator is used only in tests.",
               "status": "planned",
-              "meta": "External system connectors"
+              "meta": "Planned"
             }
           ]
         },
         {
           "id": "further-direction",
-          "title": "A roadmap with verification gates.",
+          "title": "Measured, then extended.",
           "layout": "cards",
           "items": [
             {
-              "title": "Richer knowledge retrieval",
-              "body": "Document formats, semantic retrieval and knowledge graphs need evaluation before they can extend the evidence boundary. Current source selection should remain understandable.",
-              "status": "planned"
+              "title": "Versioned skills with an evaluation gate",
+              "body": "Role prompts are versioned and can be promoted only after beating the current version on a held-out set, with a lock and rollback.",
+              "status": "limited"
             },
             {
-              "title": "Measured improvement",
-              "body": "Prompt, skill and model changes should beat a measured baseline before promotion. An isolated research environment is part of the direction, not a capability claimed by this preview.",
-              "status": "planned"
+              "title": "Workspace isolation",
+              "body": "Row-level security protects every workspace table, and the API, executor and migrations use separate database identities. Isolation between mutually hostile customers needs further review before open onboarding.",
+              "status": "limited"
             },
             {
-              "title": "Stronger customer isolation",
-              "body": "Independent customer admission requires further identity, execution, credential and recovery controls. Workspace scoping in the bounded core does not establish hostile-tenant isolation.",
+              "title": "File extraction and knowledge graphs",
+              "body": "Document formats, OCR and graph retrieval need their own evaluations before they extend the evidence boundary.",
               "status": "planned"
             }
           ]
@@ -238,11 +244,11 @@
           "items": [
             {
               "title": "Can an agent send a message on its own?",
-              "body": "No external delivery connector is configured in the bounded core. It can prepare a draft for review and record an approved internal action; a receipt does not claim that an email was delivered."
+              "body": "No. An agent can only propose. A person approves the exact action, and a separate executor sends it once, to an owner-controlled account in this release."
             },
             {
               "title": "Is the public workspace connected to real customer data?",
-              "body": "The public design preview contains synthetic records and simulated actions. Authenticated operations is a separate interface with its own access boundary."
+              "body": "No. The interactive walkthrough contains synthetic records and simulated actions. The operations console is a separate interface with its own access boundary."
             },
             {
               "title": "Does local inference make every answer correct?",
@@ -264,7 +270,7 @@
           "route": "docs"
         }
       },
-      "updated": "2026-10-15"
+      "updated": "2026-12-07"
     },
     "use-cases": {
       "eyebrow": "Agency operations",
@@ -334,7 +340,7 @@
             },
             {
               "title": "The result",
-              "body": "An approved internal draft, recorded commitments and an inspectable receipt. External delivery remains a separate human or future connector action.",
+              "body": "An approved draft, recorded commitments and an inspectable receipt. Sending by email is a separate approved action through the executor.",
               "eyebrow": "Outcome"
             }
           ],
@@ -386,7 +392,7 @@
       "eyebrow": "Access and scope",
       "title": "Explore first.",
       "accent": "Decide with clarity.",
-      "intro": "Explore the public preview for free. Discuss a deployment around your workflow, infrastructure and support needs.",
+      "intro": "Explore the walkthrough for free. Discuss a deployment around your workflow, infrastructure and support needs.",
       "sections": [
         {
           "id": "access-options",
@@ -394,12 +400,12 @@
           "layout": "cards",
           "items": [
             {
-              "title": "Public preview",
+              "title": "Interactive walkthrough",
               "body": "Explore the product pages and the interactive workspace using synthetic data. There is no account registration or payment step for this public experience.",
               "eyebrow": "Explore",
               "price": {
                 "amount": "$0",
-                "period": "platform fee for the current preview",
+                "period": "platform fee to explore the walkthrough",
                 "detail": "No payment information is requested by this site."
               },
               "featured": true,
@@ -411,7 +417,7 @@
                 "Product guides and capability boundaries"
               ],
               "link": {
-                "label": "Explore the preview",
+                "label": "Explore the walkthrough",
                 "route": "workspace"
               }
             },
@@ -437,7 +443,7 @@
               }
             }
           ],
-          "intro": "The preview is free to explore. Hosting, inference and implementation are scoped separately for a deployment."
+          "intro": "The walkthrough is free to explore. Hosting, inference and implementation are scoped separately for a deployment."
         },
         {
           "id": "scope-factors",
@@ -454,7 +460,7 @@
             },
             {
               "title": "The responsibility boundary",
-              "body": "Access management, backups, retention, incident handling and connector credentials need named owners. The public preview does not include a managed service or support commitment."
+              "body": "Access management, backups, retention, incident handling and connector credentials need named owners. The public website does not include a managed service or support commitment."
             }
           ]
         },
@@ -464,16 +470,16 @@
           "layout": "faq",
           "items": [
             {
-              "title": "Do I need a credit card to try the preview?",
+              "title": "Do I need a credit card to try the walkthrough?",
               "body": "No. The public pages and synthetic workspace can be explored directly. The site does not offer a billing form or paid signup flow."
             },
             {
               "title": "Is the operations sign-in a free public account?",
-              "body": "No. Operations is for the configured owner of the bounded core. Public registration, customer onboarding and subscription billing are not available."
+              "body": "Operations is available by invitation from the operator. Public registration, customer onboarding and subscription billing are not offered yet."
             },
             {
               "title": "Are model and infrastructure costs included?",
-              "body": "The current preview has no platform fee. A separate deployment would need an explicit assessment of hosting, inference and any third-party charges; no bundled price is advertised here."
+              "body": "The walkthrough has no platform fee. A separate deployment would need an explicit assessment of hosting, inference and any third-party charges; no bundled price is advertised here."
             },
             {
               "title": "Is there an enterprise plan or uptime guarantee?",
@@ -487,7 +493,7 @@
         "title": "Understand the product before a commitment.",
         "text": "Explore the workflow, read its current boundaries and decide whether it addresses the work you actually have.",
         "primary": {
-          "label": "Explore the free preview",
+          "label": "Explore the walkthrough for free",
           "route": "workspace"
         },
         "secondary": {
@@ -553,7 +559,7 @@
             },
             {
               "title": "An honest roadmap",
-              "body": "The public preview, bounded core and planned connectors have different readiness levels. We describe them separately so the ambition does not obscure what has actually been built.",
+              "body": "The walkthrough, the operations console and the planned work have different readiness levels. We describe them separately so ambition never hides what has actually been built.",
               "meta": "Visible progress",
               "link": {
                 "label": "Read the changelog",
@@ -591,7 +597,7 @@
           "items": [
             {
               "title": "Authenticated operations",
-              "body": "The core requires owner sign-in and applies workspace membership checks to its resources. The public synthetic workspace is a separate demonstration and does not grant access to core records.",
+              "body": "The core requires owner sign-in and applies workspace membership checks to its resources. The public synthetic workspace is a separate walkthrough and does not grant access to core records.",
               "status": "limited"
             },
             {
@@ -637,13 +643,13 @@
           "items": [
             {
               "title": "Independent customer isolation",
-              "body": "Workspace authorization is part of the core. Admission of unrelated customers still needs further isolation, identity, credential and operating review.",
+              "body": "Row-level security and per-role database identities protect each workspace. Admitting unrelated customers still needs an external review and stronger identity options.",
               "status": "planned"
             },
             {
               "title": "External connector permissions",
-              "body": "Mailbox, drive, messaging and third-party CRM access are not configured capabilities. Each future connector needs its own scope, authorization, failure handling and verification.",
-              "status": "planned"
+              "body": "Gmail, Drive and Telegram use minimal scopes, credentials held only by the executor and owner-controlled boundaries. Each new connector needs its own scope, failure handling and tests.",
+              "status": "limited"
             },
             {
               "title": "Formal assurance",
@@ -673,7 +679,7 @@
             },
             {
               "title": "Can I use this for regulated or critical decisions?",
-              "body": "The preview is not offered as a validated regulated decision system. A deployment would need a specific risk assessment, operating controls and applicable professional or legal review."
+              "body": "The website is not offered as a validated regulated decision system. A deployment would need a specific risk assessment, operating controls and applicable professional or legal review."
             },
             {
               "title": "How should I raise a concern?",
@@ -685,7 +691,7 @@
       "cta": {
         "eyebrow": "A considered next step",
         "title": "Understand the boundary before using the capability.",
-        "text": "Read the product guide, distinguish the preview from operations and inspect the evidence behind every consequential decision.",
+        "text": "Read the product guide, distinguish the walkthrough from operations and inspect the evidence behind every consequential decision.",
         "primary": {
           "label": "Read the product guide",
           "route": "docs"
@@ -745,7 +751,7 @@
             },
             {
               "title": "Already the configured operator?",
-              "body": "Use operations sign-in to review your own workspace. The authenticated interface is separate from the public demo and is not an open registration form.",
+              "body": "Use operations sign-in to review your own workspace. The authenticated interface is separate from the public walkthrough and is not an open registration form.",
               "link": {
                 "label": "Open operations",
                 "route": "operations"
@@ -791,7 +797,7 @@
       "eyebrow": "Product guide",
       "title": "A clear path",
       "accent": "through the work.",
-      "intro": "A practical guide to the preview and bounded operations workflow. Begin with the mode you are using, then follow the evidence and review trail.",
+      "intro": "A practical guide to the walkthrough and the operations workflow. Begin with the mode you are using, then follow the evidence and review trail.",
       "sections": [
         {
           "id": "choose-your-mode",
@@ -799,8 +805,8 @@
           "layout": "rows",
           "items": [
             {
-              "title": "Public design preview",
-              "body": "The workspace contains synthetic tasks, clients and sources. Search, filters, task details and simulated approvals are designed for exploration. No external messages are sent and no real account is connected.",
+              "title": "Interactive walkthrough",
+              "body": "The walkthrough contains synthetic tasks, clients and sources. Search, filters, task details and simulated approvals are there to explore. It sends no messages and connects no accounts.",
               "eyebrow": "No sign-in required",
               "status": "available",
               "link": {
@@ -810,8 +816,8 @@
             },
             {
               "title": "Authenticated operations",
-              "body": "Operations requires the configured owner’s credentials. It manages actual core records and requests; it is not a public signup flow. Treat its source text and approvals as real operator work.",
-              "eyebrow": "Configured owner only",
+              "body": "Operations needs an account from the operator and two-step sign-in. It manages real records and requests; it is not a public signup flow. Treat its sources and approvals as real work.",
+              "eyebrow": "Invited members only",
               "status": "limited",
               "link": {
                 "label": "Open operations sign-in",
@@ -821,8 +827,8 @@
           ]
         },
         {
-          "id": "explore-the-demo",
-          "title": "A five-minute tour of the preview.",
+          "id": "explore-the-walkthrough",
+          "title": "A five-minute tour of the walkthrough.",
           "layout": "steps",
           "items": [
             {
@@ -831,15 +837,15 @@
             },
             {
               "title": "Inspect the detail",
-              "body": "Open a task to see its proposed action and activity. Switch to Evidence to inspect the supporting source preview where one is available."
+              "body": "Open a task to see its proposed action and activity. Switch to Evidence to inspect the supporting source excerpt where one is available."
             },
             {
               "title": "Review the proposal",
-              "body": "Check the account, recipient, subject and message together. Approve or reject in the demo to see how the decision changes the simulated state."
+              "body": "Check the account, recipient, subject and message together. Approve or reject in the walkthrough to see how the decision changes the simulated state."
             },
             {
               "title": "Reset and compare",
-              "body": "Reset the demo to return to its initial sample state. Try another request or explore the agent, knowledge and connector views; connector descriptions remain a design preview."
+              "body": "Reset the walkthrough to return to its initial state. Try another request or explore the agent, knowledge and connector views; connector descriptions there are illustrative."
             }
           ]
         },
@@ -925,9 +931,9 @@
       "cta": {
         "eyebrow": "A considered next step",
         "title": "Learn by inspecting a complete example.",
-        "text": "The public demo gives you a safe place to explore the request, evidence and approval flow.",
+        "text": "The public walkthrough gives you a safe place to explore the request, evidence and approval flow.",
         "primary": {
-          "label": "Open the demo",
+          "label": "Open the walkthrough",
           "route": "workspace"
         },
         "secondary": {
@@ -941,72 +947,81 @@
       "eyebrow": "Product notes",
       "title": "Progress,",
       "accent": "with a record.",
-      "intro": "A concise account of the product direction and implemented milestones. Local verification and public release are different steps.",
+      "intro": "A concise record of releases and the next planned steps. Live and planned items are labelled separately.",
       "sections": [
         {
           "id": "release-notes",
-          "title": "The initial product chapter.",
+          "title": "Releases so far.",
           "layout": "timeline",
           "items": [
             {
-              "title": "An editorial product experience",
-              "body": "A cinematic introduction, principles and a synthetic workspace establish the design language: charcoal, copper, cream, clear typography and restrained motion.",
-              "eyebrow": "15 October 2026",
-              "meta": "Frontend preview",
+              "title": "Website copy and walkthrough name",
+              "body": "The public workspace is now called the interactive walkthrough, and the capability, status and policy pages describe the current release.",
+              "eyebrow": "7 December 2026",
+              "meta": "Releases 12 to 14 / website",
               "status": "available",
               "bullets": [
-                "Responsive public presentation",
-                "Synthetic task and evidence exploration",
-                "Simulated approvals and receipts",
-                "Reduced-motion and keyboard interaction checks"
+                "Interactive walkthrough naming",
+                "Current capability and status pages",
+                "Refreshed policy dates"
               ]
             },
             {
-              "title": "A bounded operations implementation",
-              "body": "The owner-operated core completed a live source-backed agency workflow through three Hermes specialists, recovered from a worker interruption and produced an exactly approved internal receipt. An encrypted production backup also passed an isolated restore.",
+              "title": "Security and usability release",
+              "body": "Refreshed base images with current security updates and no package installer in the runtime. Health answers correctly during a database outage. Two-step setup shows a QR code.",
+              "eyebrow": "6 December 2026",
+              "meta": "Release 11",
+              "status": "available",
+              "bullets": [
+                "Fewer known critical image findings",
+                "Correct outage health reporting",
+                "QR code for authenticator setup"
+              ]
+            },
+            {
+              "title": "The ten-phase build",
+              "body": "Identity and row-level security, durable batches, hybrid knowledge search, exact approvals with a separate executor, Gmail, Drive and Telegram connectors, schedules, quotas, alerts, evaluation sets and an isolated engineering lab.",
+              "eyebrow": "5 to 6 December 2026",
+              "meta": "Releases 06 to 10",
+              "status": "limited",
+              "bullets": [
+                "Invitations, roles and two-step sign-in",
+                "Connectors behind exact approval",
+                "Published evaluation results, including misses"
+              ]
+            },
+            {
+              "title": "The first operations release",
+              "body": "Text knowledge, durable tasks, three Hermes specialist roles, exact approval and internal receipts, with recovery after a worker interruption and an encrypted backup restored in isolation.",
               "eyebrow": "15 October 2026",
-              "meta": "Core implementation / limited scope",
+              "meta": "Core release",
               "status": "limited",
               "bullets": [
-                "Text knowledge and source hashes",
-                "Durable task attempts and history",
+                "Source hashes and durable task history",
                 "Approval-bound internal commitments",
-                "Receipt artifact download"
-              ]
-            },
-            {
-              "title": "A fuller product guide",
-              "body": "Product, capabilities, use cases, access, security and guidance pages make the intended workflow and present boundaries easier to understand.",
-              "eyebrow": "Current frontend work",
-              "meta": "Presentation expansion",
-              "status": "limited",
-              "bullets": [
-                "Clear preview versus core distinction",
-                "Transparent preview pricing and capability boundaries",
-                "Explicit external-connector roadmap",
-                "Maintained notices and capability copy"
+                "Receipt download"
               ]
             }
           ]
         },
         {
           "id": "next-milestones",
-          "title": "What remains a milestone.",
+          "title": "What comes next.",
           "layout": "rows",
           "items": [
             {
-              "title": "Repeated evaluation and host recovery",
-              "body": "One completed live workflow and an isolated logical database restore are verified. Repeated task evaluations, automatic backup retention and a clean-machine host restore remain required before broader reliance.",
+              "title": "Scheduled backups and point-in-time recovery",
+              "body": "Daily encrypted off-host backups with alerts, then WAL archiving so the recovery point moves from about a day to minutes.",
               "status": "planned"
             },
             {
-              "title": "Scoped external connectors",
-              "body": "Email, drive, messaging and external CRM work need actual account authorization and provider-outcome verification. No delivery capability is claimed ahead of those gates.",
+              "title": "Capacity beyond one server",
+              "body": "Several API processes, a separate inference host and a repeated 500 to 1,000-user load test before larger stages open.",
               "status": "planned"
             },
             {
-              "title": "Broader customer readiness",
-              "body": "Stronger independent-customer isolation, onboarding, operating agreements and measured capacity remain further product work.",
+              "title": "Customer readiness",
+              "body": "Enterprise sign-in, an external security review and the legal documents needed before any customer data is accepted.",
               "status": "planned"
             }
           ]
@@ -1025,54 +1040,54 @@
           "route": "status"
         }
       },
-      "updated": "2026-10-15"
+      "updated": "2026-12-07"
     },
     "status": {
       "eyebrow": "Release and capability status",
       "title": "A visible state",
       "accent": "for every claim.",
-      "intro": "This is a maintained product-readiness summary, not an automated uptime monitor. It describes availability boundaries without implying a service guarantee.",
+      "intro": "A maintained summary of what is live, what is limited to the operator console and what is planned. It is not an automated uptime monitor and does not create a service guarantee.",
       "sections": [
         {
           "id": "capability-status",
-          "title": "What is available to explore.",
+          "title": "What is live today.",
           "layout": "rows",
           "items": [
             {
-              "title": "Public product preview",
-              "body": "The public presentation and synthetic workspace are available for exploration. Sample actions are simulated and do not contact external providers.",
+              "title": "Interactive walkthrough",
+              "body": "The public walkthrough uses synthetic records. Its approvals and receipts are simulated and never contact an external provider.",
               "status": "available",
-              "meta": "Public preview",
+              "meta": "Open to everyone",
               "link": {
                 "label": "Explore the workspace",
                 "route": "workspace"
               }
             },
             {
-              "title": "Owner-operated core",
-              "body": "Authenticated operations, text knowledge, three specialist roles, exact approvals and internal receipts are verified in a completed live workflow, including worker-interruption recovery. Access remains limited to the configured owner.",
+              "title": "Operations console",
+              "body": "Knowledge with hybrid search and citations, durable tasks and batches, three specialist roles, exact approvals, receipts, schedules, quotas, alerts, a health view and workspace export run in production. Access is by invitation, with two-step sign-in.",
               "status": "limited",
-              "meta": "Restricted operator access",
+              "meta": "Operator and invited members",
               "link": {
                 "label": "Read the guide",
                 "route": "docs"
               }
             },
             {
-              "title": "External delivery and synchronization",
-              "body": "Mailbox sending, connected-drive synchronization, messaging and third-party CRM writes are not configured product capabilities.",
-              "status": "planned",
-              "meta": "Connector milestones",
+              "title": "Gmail, Google Drive and Telegram",
+              "body": "Approved actions are sent by a separate executor that never resends. In this release, connections are limited to accounts and recipients controlled by the operator.",
+              "status": "limited",
+              "meta": "Owner-controlled accounts",
               "link": {
-                "label": "See planned capabilities",
+                "label": "See capabilities",
                 "route": "features"
               }
             },
             {
-              "title": "Public customer onboarding",
-              "body": "Open registration, paid subscriptions, managed support and independent customer service guarantees are not offered by this release.",
+              "title": "Open customer onboarding",
+              "body": "Public registration, paid subscriptions, enterprise sign-in (OIDC) and a contractual service level are planned, not offered.",
               "status": "planned",
-              "meta": "Future service readiness"
+              "meta": "Planned"
             }
           ]
         },
@@ -1082,18 +1097,18 @@
           "layout": "cards",
           "items": [
             {
-              "title": "Local and live workflow evidence",
-              "body": "The local and live agency flows exercised source-backed drafting, exact approval and internal receipt creation. The live task recovered after a worker interruption; an encrypted off-host production backup passed a fresh isolated database restore.",
-              "meta": "Implementation evidence"
-            },
-            {
-              "title": "Measured limits and remaining recovery work",
-              "body": "The successful CPU workflow required about 14.5 minutes of model work. One successful run is not a reliability or capacity benchmark. Repeated evaluations, scheduled backup retention and full host recovery remain further work.",
+              "title": "Ten build phases delivered",
+              "body": "Each release was rehearsed on a restored copy of the database, proven unchanged before new code started and verified file by file afterwards. Failure, restore and adversarial drills passed (90 of 90 adversarial runs).",
               "meta": "Release evidence"
             },
             {
-              "title": "No uptime or capacity promise",
-              "body": "This page does not provide live health telemetry, incident notifications or an SLA. Model turnaround and operating capacity must be evaluated for the actual deployment.",
+              "title": "Results that missed a target are published",
+              "body": "The workflow evaluation scored 0.873 against a 0.90 target, and the public help assistant did not pass its gate, so it is not shown. A 500-user load test ran with no errors at about 30 requests per second on one API process.",
+              "meta": "Measured limits"
+            },
+            {
+              "title": "Objectives, not promises",
+              "body": "The service objective is 99% availability over 30 days (7.2 hours of error budget). Scheduled backups are the next recovery step. This page offers no SLA.",
               "meta": "Operating boundary"
             }
           ]
@@ -1105,7 +1120,7 @@
           "items": [
             {
               "title": "Does “available” mean the core is open to everyone?",
-              "body": "No. Available describes the public preview here. The bounded operations core is restricted to its configured operator and is marked limited."
+              "body": "No. Available means anyone can use it here, which is the walkthrough. Limited means it runs in production for the operator and invited members."
             },
             {
               "title": "Are these real-time health checks?",
@@ -1121,7 +1136,7 @@
       "cta": {
         "eyebrow": "A considered next step",
         "title": "Inspect the experience, not just its status.",
-        "text": "Read the workflow guide and explore the synthetic preview to understand the intended control and evidence trail.",
+        "text": "Read the workflow guide and explore the interactive walkthrough to see the control and evidence trail.",
         "primary": {
           "label": "Read the guide",
           "route": "docs"
@@ -1132,10 +1147,10 @@
         }
       },
       "notice": {
-        "label": "Current release boundary",
-        "text": "The bounded owner-operated core has a verified live workflow, interruption recovery, exact internal receipt and encrypted isolated database restore. External email and CRM delivery remain unconfigured. CPU inference is slow; no uptime, capacity or host-recovery guarantee is offered."
+        "label": "Current release",
+        "text": "Release 14, 7 December 2026. The operations console and connectors run in production for owner-controlled accounts. CPU inference is slow; scheduled backups and multi-server capacity are the next steps. No uptime guarantee is offered."
       },
-      "updated": "2026-10-15"
+      "updated": "2026-12-07"
     },
     "resources": {
       "eyebrow": "The resource collection",
@@ -1184,7 +1199,7 @@
           "items": [
             {
               "title": "Capability and roadmap",
-              "body": "Separate features you can explore, the bounded core implementation and planned external connectors. A roadmap item is not an active integration.",
+              "body": "See what you can explore, what runs in the operations console and what is planned. A planned item is not an active integration.",
               "link": {
                 "label": "Review capabilities",
                 "route": "features"
@@ -1200,7 +1215,7 @@
             },
             {
               "title": "Access and scope",
-              "body": "The public preview has no platform fee. A separate deployment starts with a clear scope, your requirements and agreed operating responsibilities.",
+              "body": "The walkthrough has no platform fee. A separate deployment starts with a clear scope, your requirements and agreed operating responsibilities.",
               "link": {
                 "label": "Understand access",
                 "route": "pricing"
@@ -1215,7 +1230,7 @@
           "items": [
             {
               "title": "Product notes",
-              "body": "Read the implemented milestones and the direction of the next release without confusing local verification with a completed production proof.",
+              "body": "Read the releases so far and the next planned steps, each labelled live or planned.",
               "link": {
                 "label": "Read the changelog",
                 "route": "changelog"
@@ -1259,10 +1274,10 @@
       "eyebrow": "Legal & trust",
       "title": "Clear expectations.",
       "accent": "Before you begin.",
-      "intro": "The policies behind the PraxisForge AI public preview: what you can explore, how information is handled, and where to ask questions.",
+      "intro": "The policies behind the PraxisForge AI public website: what you can explore, how information is handled, and where to ask questions.",
       "notice": {
-        "label": "Public preview · Updated 15 October 2026",
-        "text": "These notices describe the current demonstration. They do not certify compliance, offer a production service agreement, or turn planned capabilities into available features."
+        "label": "Public website · Updated 7 December 2026",
+        "text": "These notices describe the current public website and operations console. They do not certify compliance, offer a service-level agreement, or turn planned capabilities into available features."
       },
       "sections": [
         {
@@ -1272,7 +1287,7 @@
           "items": [
             {
               "title": "Privacy",
-              "body": "Information handled by the public website, operator communications, and restricted operations preview.",
+              "body": "Information handled by the public website, operator communications, and restricted operations console.",
               "link": {
                 "label": "Read the notice",
                 "route": "privacy"
@@ -1280,7 +1295,7 @@
             },
             {
               "title": "Terms of use",
-              "body": "The scope of the preview, responsible use, ownership, and the limits of AI-generated work.",
+              "body": "The scope of the website, responsible use, ownership, and the limits of AI-generated work.",
               "link": {
                 "label": "Read the notice",
                 "route": "terms"
@@ -1310,17 +1325,17 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "PraxisForge AI is the name used for this independently operated project and public preview. Contact the operator at muhammadzahidulislam2222@gmail.com for privacy, accessibility, security, or general questions.",
+            "PraxisForge AI is the name used for this independently operated project and public website. Contact the operator at muhammadzahidulislam2222@gmail.com for privacy, accessibility, security, or general questions.",
             "This website does not represent Nous Research or any cloud, model, or application provider. Third-party names describe relevant technology; they do not imply sponsorship or endorsement."
           ]
         },
         {
           "id": "scope",
-          "title": "A preview with a defined boundary.",
+          "title": "A website with a defined boundary.",
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The public workspace uses illustrative records to demonstrate an operations interface. The restricted operations area is an owner-controlled test environment. Neither is an invitation to upload confidential client records, connect live business accounts, or rely on unattended external actions.",
+            "The public workspace uses illustrative records to show an operations interface. The restricted operations area is an invitation-only production console limited to owner-controlled accounts. Neither is an invitation to upload confidential client records, connect live business accounts, or rely on unattended external actions.",
             "A customer deployment would require a separately agreed scope, identified contracting parties, data-processing arrangements where applicable, retention rules, and operating responsibilities. Those arrangements are not created by browsing this website."
           ]
         },
@@ -1330,7 +1345,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "US, EU, and other rules can apply differently according to the operator, visitor, service, and processing involved. These notices describe relevant rights without claiming that every law applies to every visitor or that this preview has completed a compliance certification. Nothing here limits rights or remedies that applicable law makes mandatory."
+            "US, EU, and other rules can apply differently according to the operator, visitor, service, and processing involved. These notices describe relevant rights without claiming that every law applies to every visitor or that this website has completed a compliance certification. Nothing here limits rights or remedies that applicable law makes mandatory."
           ]
         },
         {
@@ -1339,7 +1354,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "Each notice shows its update date. When the preview changes, the relevant notice will be revised to describe the resulting behavior. A future paid service or materially different use of personal information will need its own clear terms and notices before it is introduced."
+            "Each notice shows its update date. When the website changes, the relevant notice will be revised to describe the resulting behavior. A future paid service or materially different use of personal information will need its own clear terms and notices before it is introduced."
           ]
         }
       ],
@@ -1352,7 +1367,7 @@
           "route": "contact"
         },
         "secondary": {
-          "label": "Explore the preview",
+          "label": "Explore the walkthrough",
           "route": "workspace"
         }
       },
@@ -1368,10 +1383,10 @@
       "eyebrow": "Privacy notice",
       "title": "Your information.",
       "accent": "Explained plainly.",
-      "intro": "What the current public preview handles, why it is handled, and how to contact the operator about your information.",
+      "intro": "What the current public website handles, why it is handled, and how to contact the operator about your information.",
       "notice": {
-        "label": "Updated 15 October 2026 · Preview scope",
-        "text": "Use synthetic examples in this preview. Customer onboarding, regulated data, and live business integrations are outside its current scope."
+        "label": "Updated 7 December 2026 · Website scope",
+        "text": "Use synthetic examples on this website. Customer onboarding, regulated data, and live business integrations are outside its current scope."
       },
       "sections": [
         {
@@ -1380,7 +1395,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "PraxisForge AI is the project name for this public preview. Privacy questions and requests go to muhammadzahidulislam2222@gmail.com. This notice covers this hosted preview; an independently self-hosted deployment has its own operator and must provide notices for its own processing."
+            "PraxisForge AI is the project name for this public website. Privacy questions and requests go to muhammadzahidulislam2222@gmail.com. This notice covers this hosted website; an independently self-hosted deployment has its own operator and must provide notices for its own processing."
           ]
         },
         {
@@ -1390,11 +1405,11 @@
           "items": [
             {
               "title": "Visiting the website",
-              "body": "The hosting and Cloudflare edge services receive connection and request information, such as IP address, browser information, requested URL, time, and security events, to deliver and protect the website. This is separate from anything you type into the demonstration."
+              "body": "The hosting and Cloudflare edge services receive connection and request information, such as IP address, browser information, requested URL, time, and security events, to deliver and protect the website. This is separate from anything you type into the walkthrough."
             },
             {
               "title": "Exploring the public workspace",
-              "body": "The interface starts with illustrative records. Demo decisions and edits are held in the current page state; the application does not implement localStorage or sessionStorage persistence for them. URL parameters may identify the current view. Do not include private information in URLs."
+              "body": "The interface starts with illustrative records. Walkthrough decisions and edits are held in the current page state; the application does not implement localStorage or sessionStorage persistence for them. URL parameters may identify the current view. Do not include private information in URLs."
             },
             {
               "title": "Contacting the operator",
@@ -1412,7 +1427,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The preview uses information to deliver pages, authenticate authorized access, protect the service, investigate failures, maintain test records, and respond to requests. The current operations configuration runs model inference on the self-hosted environment; it has no configured fallback to an external model API. That does not mean the public website is disconnected from hosting, edge, or email providers.",
+            "The website uses information to deliver pages, authenticate authorized access, protect the service, investigate failures, maintain test records, and respond to requests. The current operations configuration runs model inference on the self-hosted environment; it has no configured fallback to an external model API. That does not mean the public website is disconnected from hosting, edge, or email providers.",
             "Where a law requires a lawful basis, that basis depends on the purpose: service or pre-contract requests, legitimate operational and security interests subject to the required balancing, legal obligations, or consent for a genuinely optional use where required. Browsing this notice is not blanket consent."
           ]
         },
@@ -1422,7 +1437,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The operator and relevant infrastructure or email providers may process information needed for their role. Cloudflare handles edge delivery and security; email you send is processed by the email providers involved. Information may also be disclosed where legally required or necessary to address abuse, protect rights, or investigate a security incident.",
+            "The operator and relevant infrastructure or email providers may process information needed for their role. Cloudflare handles edge delivery and security; email you send is processed by the email providers involved. In the operations console, approved actions can be sent through Google (Gmail, Drive) and Telegram for accounts the operator controls; those providers process that content under their own terms. Information may also be disclosed where legally required or necessary to address abuse, protect rights, or investigate a security incident.",
             "The application has no implemented advertising network, data-broker sale, or cross-site advertising feature. No claim is made that every edge diagnostic is disabled. Optional analytics or new integrations require a review of the notice, provider arrangements, and any necessary user choices before use."
           ]
         },
@@ -1432,8 +1447,8 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "Authentication cookies expire after eight hours unless removed sooner. Other data does not have one universal automatic deletion period in this preview. Retention of correspondence, request logs, test records, and backups depends on the relevant system and operational need; a finalized customer retention schedule is not yet available.",
-            "Removing a knowledge document from retrieval clears its active content from that retrieval path. It does not automatically erase earlier task snapshots, results, audit records, or backup copies. There is no complete self-service account erasure or export workflow. Ask the operator for a review of specific information; the response will explain what can be removed, what must be retained, and any technical limits."
+            "Authentication cookies expire after eight hours unless removed sooner. Resolved alerts and schedule history are purged after 90 days and assistant feedback after 180 days. Retention of correspondence, request logs, business records and backups depends on the relevant system and operational need; a customer retention schedule will be agreed per deployment.",
+            "Removing a knowledge document clears its text and derived memory and leaves a deletion record. It does not erase earlier drafts, receipts, audit records or backup copies. Workspace owners can download a JSON export of their workspace; there is no self-service account erasure. Ask the operator about specific information; the response will explain what can be removed, what must be retained, and any technical limits."
           ]
         },
         {
@@ -1442,7 +1457,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The hosted preview, edge network, and email services may process information in more than one country. This notice does not promise EU-only or US-only residency. Before a customer deployment that requires regional restrictions or international-transfer safeguards, the actual providers, locations, contractual measures, and applicable requirements must be agreed."
+            "The hosted website, edge network, and email services may process information in more than one country. This notice does not promise EU-only or US-only residency. Before a customer deployment that requires regional restrictions or international-transfer safeguards, the actual providers, locations, contractual measures, and applicable requirements must be agreed."
           ]
         },
         {
@@ -1451,7 +1466,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "Where GDPR applies, you may have rights to access, correct, erase, restrict, object to processing, or receive portable data, depending on the processing and legal conditions. Consent can be withdrawn for future consent-based processing. You can also raise a concern with a competent data protection authority. The demonstration is not offered for decisions that produce legal or similarly significant effects about people."
+            "Where GDPR applies, you may have rights to access, correct, erase, restrict, object to processing, or receive portable data, depending on the processing and legal conditions. Consent can be withdrawn for future consent-based processing. You can also raise a concern with a competent data protection authority. The walkthrough is not offered for decisions that produce legal or similarly significant effects about people."
           ]
         },
         {
@@ -1479,7 +1494,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "This is a business-operations demonstration, not a service directed to children. Do not submit children’s information, health records, payment credentials, identity documents, or other regulated or highly sensitive data. Contact the operator if such information may have been submitted. Security controls reduce risk; they do not eliminate it."
+            "This is a business-operations walkthrough, not a service directed to children. Do not submit children’s information, health records, payment credentials, identity documents, or other regulated or highly sensitive data. Contact the operator if such information may have been submitted. Security controls reduce risk; they do not eliminate it."
           ]
         }
       ],
@@ -1492,7 +1507,7 @@
           "route": "contact"
         },
         "secondary": {
-          "label": "Explore the preview",
+          "label": "Explore the walkthrough",
           "route": "workspace"
         }
       },
@@ -1516,10 +1531,10 @@
       "eyebrow": "Terms of use",
       "title": "Explore responsibly.",
       "accent": "Keep people in control.",
-      "intro": "The practical terms for browsing and testing the PraxisForge AI preview.",
+      "intro": "The practical terms for browsing the PraxisForge AI website and using its walkthrough.",
       "notice": {
-        "label": "Updated 15 October 2026 · Public demonstration",
-        "text": "This preview has no paid checkout, customer service-level agreement, or general production-use offer. Any future paid engagement requires a separate written agreement."
+        "label": "Updated 7 December 2026 · Public walkthrough",
+        "text": "This website has no paid checkout, customer service-level agreement, or general production-use offer. Any future paid engagement requires a separate written agreement."
       },
       "sections": [
         {
@@ -1537,7 +1552,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "Do not disrupt the service, send malicious content, impersonate others, infringe rights, or use the preview for unlawful activity. Test only data and systems you are authorized to use. Responsible security reports are welcome through the contact page; do not expose other people’s data or continue testing after identifying a vulnerability that could harm the service."
+            "Do not disrupt the service, send malicious content, impersonate others, infringe rights, or use the website for unlawful activity. Test only data and systems you are authorized to use. Responsible security reports are welcome through the contact page; do not expose other people’s data or continue testing after identifying a vulnerability that could harm the service."
           ]
         },
         {
@@ -1546,8 +1561,8 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "AI-generated plans, summaries, drafts, and recommendations can be incomplete, inaccurate, or unsuitable. Illustrative records and simulated approvals are demonstrations, not proof that an external action occurred. A real result needs appropriate evidence and verification.",
-            "Review source material, recipients, accounts, content, and permissions before approving a consequential action. The preview is not provided for medical, legal, financial, employment, credit, or other regulated decisions, and it is not professional advice."
+            "AI-generated plans, summaries, drafts, and recommendations can be incomplete, inaccurate, or unsuitable. Illustrative records and simulated approvals are illustrations, not proof that an external action occurred. A real result needs appropriate evidence and verification.",
+            "Review source material, recipients, accounts, content, and permissions before approving a consequential action. The website is not provided for medical, legal, financial, employment, credit, or other regulated decisions, and it is not professional advice."
           ]
         },
         {
@@ -1566,7 +1581,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "Hermes Agent, model software, cloud platforms, and integration names remain subject to their own licenses and terms. Mentioning them does not imply that their providers endorse PraxisForge AI. A link to another service does not extend this preview’s terms to that service."
+            "Hermes Agent, model software, cloud platforms, and integration names remain subject to their own licenses and terms. Mentioning them does not imply that their providers endorse PraxisForge AI. A link to another service does not extend these terms to that service."
           ]
         },
         {
@@ -1575,7 +1590,7 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The preview may be changed, paused, restricted, or withdrawn while it is developed. It has no guaranteed uptime, support response time, recovery objective, or preservation period. Keep your own copies of anything you need. Planned features and deployment options describe direction rather than a commitment to deliver on a particular date.",
+            "The website may be changed, paused, restricted, or withdrawn while it is developed. It has no guaranteed uptime, support response time, recovery objective, or preservation period. Keep your own copies of anything you need. Planned features and deployment options describe direction rather than a commitment to deliver on a particular date.",
             "If access must be limited to address misuse or security risk, the operator may do so. Privacy requests and rights that apply by law remain available."
           ]
         },
@@ -1585,8 +1600,8 @@
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The demonstration is provided for evaluation in its current state. No promise is made that its outputs are error-free, suitable for a particular business purpose, or sufficient for compliance. These terms do not exclude liability or remedies that cannot lawfully be excluded, and they do not remove mandatory consumer or data-protection rights.",
-            "A future commercial agreement must identify the parties, scope, fees, operating responsibilities, governing law, and dispute arrangements. No exclusive court, arbitration requirement, or governing jurisdiction is imposed through this preview notice."
+            "The public walkthrough is provided for evaluation in its current state. No promise is made that its outputs are error-free, suitable for a particular business purpose, or sufficient for compliance. These terms do not exclude liability or remedies that cannot lawfully be excluded, and they do not remove mandatory consumer or data-protection rights.",
+            "A future commercial agreement must identify the parties, scope, fees, operating responsibilities, governing law, and dispute arrangements. No exclusive court, arbitration requirement, or governing jurisdiction is imposed through this notice."
           ]
         },
         {
@@ -1608,7 +1623,7 @@
           "route": "contact"
         },
         "secondary": {
-          "label": "Explore the preview",
+          "label": "Explore the walkthrough",
           "route": "workspace"
         }
       },
@@ -1624,9 +1639,9 @@
       "eyebrow": "Cookies & storage",
       "title": "Small files.",
       "accent": "Specific purposes.",
-      "intro": "How the preview uses browser storage and how to control it.",
+      "intro": "How the website uses browser storage and how to control it.",
       "notice": {
-        "label": "Updated 15 October 2026",
+        "label": "Updated 7 December 2026",
         "text": "This notice explains current behavior. It is not a request for consent to optional tracking, and continuing to browse is not treated as that consent."
       },
       "sections": [
@@ -1665,12 +1680,12 @@
           ]
         },
         {
-          "id": "demo-storage",
-          "title": "Public demo and local storage.",
+          "id": "walkthrough-storage",
+          "title": "Public walkthrough and local storage.",
           "layout": "prose",
           "items": [],
           "paragraphs": [
-            "The public workspace uses illustrative records in page memory. The application does not persist those demo edits in localStorage or sessionStorage. The current view may be reflected in the URL. Browser caches and ordinary network requests still exist; an in-memory demo does not mean the browser or infrastructure handles no information."
+            "The public workspace uses illustrative records in page memory. The application does not persist those walkthrough edits in localStorage or sessionStorage. The current view may be reflected in the URL. Browser caches and ordinary network requests still exist; an in-memory walkthrough does not mean the browser or infrastructure handles no information."
           ]
         },
         {
@@ -1680,7 +1695,7 @@
           "items": [],
           "paragraphs": [
             "You can inspect, remove, or block cookies through your browser settings. Blocking authentication cookies prevents the restricted operations login from working. Blocking security cookies can trigger repeated challenges or prevent access. Removing a browser cookie does not erase server-side records.",
-            "There is no optional-cookie preference panel in this preview. Do not interpret that as consent to advertising or analytics. Contact the operator if you see an unexpected cookie or want a current explanation of the website’s storage behavior."
+            "There is no optional-cookie preference panel on this website. Do not interpret that as consent to advertising or analytics. Contact the operator if you see an unexpected cookie or want a current explanation of the website’s storage behavior."
           ]
         }
       ],
@@ -1693,7 +1708,7 @@
           "route": "contact"
         },
         "secondary": {
-          "label": "Explore the preview",
+          "label": "Explore the walkthrough",
           "route": "workspace"
         }
       },
@@ -1715,7 +1730,7 @@
       "accent": "By more people.",
       "intro": "Our approach to access, motion, keyboard interaction, and continued evaluation.",
       "notice": {
-        "label": "Updated 15 October 2026 · Work in progress",
+        "label": "Updated 7 December 2026 · Design target WCAG 2.2 AA",
         "text": "WCAG 2.2 Level AA is the design target. This is not a declaration of full conformance or a certification under US or EU accessibility law."
       },
       "sections": [
@@ -1786,7 +1801,7 @@
           "route": "contact"
         },
         "secondary": {
-          "label": "Explore the preview",
+          "label": "Explore the walkthrough",
           "route": "workspace"
         }
       },
@@ -1812,7 +1827,7 @@
     }
   },
   "common": {
-    "previewLabel": "Product preview",
+    "previewLabel": "Product overview",
     "availableLabel": "Available to explore",
     "plannedLabel": "Planned capability",
     "limitedLabel": "Bounded implementation",

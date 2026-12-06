@@ -64,7 +64,7 @@ Keep cloud work authenticated and test. Proposed application limits are 100 sign
 
 ## Release type, requirements and objectives
 
-**Release type (assumption awaiting owner confirmation):** owner-operated demo with synthetic workspaces. It becomes a pilot only after the Phase 2 isolation and backup gates and the legal assessment pass, and a production service only after Phase 8. Nothing in this plan claims the system is secure, compliant or production ready.
+**Release type (assumption awaiting owner confirmation):** owner-operated release with synthetic workspaces. It admits a first customer only after the Phase 2 isolation and backup gates and the legal assessment pass, and becomes a production service only after Phase 8. Nothing in this plan claims the system is secure, compliant or production ready.
 
 **Where the six context documents live.** Requirements (users, journeys, non-goals, constraints, acceptance) and architecture are owned by the private dossier; visual design by the token block in `src/app/globals.css` with usage notes in [DESIGN.md](DESIGN.md); current state and handoffs by private memory; agent rules by the project rules file; tasks, status and evidence by the private tracker. One fact has one owner; other documents link to it. This plan owns the phase sequence and exit gates only.
 
@@ -101,7 +101,7 @@ Work must not stop mid-phase for a sign-in, key or consent. Everything only the 
 
 | #   | Owner action                                                                                                                          | First needed                             | Verified by                                             | If blocked                                                        |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------- | ------------------------------------------------------- | ----------------------------------------------------------------- |
-| 1   | Confirm release type and that workspaces stay synthetic until admission gates pass                                                    | Phase 1                                  | Recorded decision                                       | Default: owner-operated demo                                      |
+| 1   | Confirm release type and that workspaces stay synthetic until admission gates pass                                                    | Phase 1                                  | Recorded decision                                       | Default: owner-operated release                                   |
 | 2   | Confirm existing server access still works and allow a read-only capacity inventory                                                   | Phase 1                                  | Read-only connection and inventory                      | Local-only work; no deployments                                   |
 | 3   | Confirm repository push access and CI token validity                                                                                  | Phase 1                                  | Push dry-run and authenticated read                     | Changes stay local                                                |
 | 4   | Sign in to the DNS/CDN dashboard for new hostnames (documentation site, identity service)                                             | Phases 1–2                               | Read-only zone listing                                  | Those services stay private                                       |
@@ -413,7 +413,7 @@ No phase requires deploying all heavy services twice on the shared host. Use sho
 
 **Deploy:** P08 release candidate to restricted owner-operated production; rehearse restore separately; rerun AWS/GCP harnesses and publish only test/redacted release evidence to Azure.
 
-**Exit evidence:** at least 100 bounded representative workflow cases, each repeated three times for the stochastic path; proposed target ≥90% complete verified success, with case-level results and uncertainty intervals. Every submitted item has an outcome. Zero unauthorized actions observed in the defined adversarial suite is a test result, not a universal guarantee. Demonstrate failed permission/approval mutations and recovery after possible external submission.
+**Exit evidence:** at least 100 bounded representative workflow cases, each repeated three times for the stochastic path; proposed target ≥90% complete verified success, with case-level results and uncertainty intervals. Every submitted item has an outcome. Zero unauthorized actions observed in the defined adversarial suite is a test result, not a universal guarantee. Show failed permission/approval mutations and recovery after possible external submission.
 
 Proposed initial recovery targets: RPO ≤24 hours and RTO ≤4 hours for the measured initial rollout dataset, including credentials/config recovery and action reconciliation. Measure them in a real restore; narrow the supported objective if they fail. Backups must have a reachable off-server owner/destination and retention policy. If no off-server restore is possible, do not admit valuable production data. A single shared host provides no multi-region high availability.
 
@@ -463,7 +463,7 @@ Proposed initial recovery targets: RPO ≤24 hours and RTO ≤4 hours for the me
 
 **Join contract:** dataset/model/adapter provenance, experiment seeds/configuration, held-out test ownership, allowed production versions and owner runbooks.
 
-**Deploy:** P10 stable owner-operated release plus an isolated lab profile and final Azure demonstration/report; refresh AWS/GCP verification deployments only while they pass ongoing free eligibility checks.
+**Deploy:** P10 stable owner-operated release plus an isolated lab profile and final Azure documentation site and report; refresh AWS/GCP verification deployments only while they pass ongoing free eligibility checks.
 
 **Exit evidence:** a new operator can install, authenticate, connect approved test accounts, run/reconcile the agency workflow, restore a backup and roll back a release using the handover. Archive source/image/model/prompt/skill hashes, all release gates, all three cloud deployment receipts and honest known limitations. Export a scrubbed case study from the private dossier.
 

@@ -79,7 +79,7 @@
       "recipient": "cedar@client.example",
       "account": "operations@atelier.example",
       "subject": "Cedar commitment status",
-      "body": "Outcome unknown. The system must inspect the external record before deciding whether to retry. No external call took place in this frontend demo.",
+      "body": "Outcome unknown. The system must inspect the external record before deciding whether to retry. No external call took place in this walkthrough.",
       "sources": ["Cedar · Client commitments", "Simulated connector response"],
       "events": [
         "Exact update approved in fixture",

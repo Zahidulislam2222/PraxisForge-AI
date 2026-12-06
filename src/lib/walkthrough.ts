@@ -1,7 +1,7 @@
-import type { DemoTask, TaskStatus } from "./content";
+import type { WalkthroughTask, TaskStatus } from "./content";
 
 export function visibleTasks(
-  tasks: DemoTask[],
+  tasks: WalkthroughTask[],
   query: string,
   status: TaskStatus | "all",
 ) {
@@ -16,10 +16,10 @@ export function visibleTasks(
 }
 
 export function decideProposal(
-  tasks: DemoTask[],
+  tasks: WalkthroughTask[],
   id: string,
   decision: "approve" | "reject",
-): DemoTask[] {
+): WalkthroughTask[] {
   return tasks.map((task) =>
     task.id === id && task.status === "approval"
       ? { ...task, status: decision === "approve" ? "completed" : "rejected" }
@@ -27,7 +27,7 @@ export function decideProposal(
   );
 }
 
-export function summarizeTasks(tasks: DemoTask[]) {
+export function summarizeTasks(tasks: WalkthroughTask[]) {
   return [
     tasks.length,
     tasks.filter((t) => t.status === "approval").length,

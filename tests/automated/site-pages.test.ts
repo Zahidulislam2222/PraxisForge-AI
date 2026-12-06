@@ -19,7 +19,7 @@ describe("complete public website contract", () => {
     expect(pageForSegments(["legal", "privacy"])).toBe("privacy");
     expect(pageForSegments(["does-not-exist"])).toBeUndefined();
   });
-  it("keeps public metadata distinct and private/demo routes outside the sitemap", () => {
+  it("keeps public metadata distinct and private/walkthrough routes outside the sitemap", () => {
     const titles = pageKeys.map((key) => pageMetadata(key).title);
     expect(new Set(titles).size).toBe(16);
     for (const key of pageKeys)

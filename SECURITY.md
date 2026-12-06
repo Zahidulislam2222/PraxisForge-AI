@@ -8,7 +8,7 @@ Do not test against the live service without explicit authorization. Do not acce
 
 ## Supported boundary
 
-The current documented release supports trusted-operator self-hosting with bounded local inference and internal draft actions. Only the current maintained revision is assessed; no formal long-term-support matrix is established. Operators must review dependency advisories, patch compatible images and rerun gates on their own installation. No unrestricted agent tool or independent hostile-tenant service is enabled.
+The current release (release 14) supports trusted-operator self-hosting with bounded local inference, invited members with two-step sign-in, and approved external actions through Gmail, Drive and Telegram for owner-controlled accounts. Only the current maintained revision is assessed; no formal long-term-support matrix is established. Operators must review dependency advisories, patch compatible images and rerun gates on their own installation. No unrestricted agent tool or independent hostile-tenant service is enabled.
 
 Current controls include resource authorization, exact origin/CSRF checks, opaque hashed sessions, rate limits, lease fencing, exact approval binding, transactional receipts, scoped child environments, private networking and resource-limited containers. Their coverage and limits are described in the [threat model](docs/security-threat-model.md).
 

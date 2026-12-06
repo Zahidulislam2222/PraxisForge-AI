@@ -27,10 +27,10 @@ The one-shot `migrate` service applies migrations before the API starts. A secon
 
 ## Accounts
 
-| Account | How it exists | Notes |
-| --- | --- | --- |
-| `lab-admin@example.test` | Bootstrapped from the compose file (lab-only password there) | Platform administrator and owner of the first workspace. Once someone turns on two-step sign-in, login returns `mfa_required` and needs that authenticator or a recovery code ([api.md](api.md)). Without either, run `down -v` and start again: never reset two-step sign-in in place. |
-| `lab-load-NNNN@example.test` | `docker compose -f deploy/lab/compose.yaml exec -T -e LOAD_USERS=500 -e LOAD_PASSWORD=<lab-only value> api python - < deploy/lab/load_seed.py` (refuses any database but `praxis_lab`) | Operators in the admin's workspace, not administrators. Used by the load test (`deploy/lab/load_test.py`) and the lifecycle drill. |
+| Account                      | How it exists                                                                                                                                                                          | Notes                                                                                                                                                                                                                                                                                   |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `lab-admin@example.test`     | Bootstrapped from the compose file (lab-only password there)                                                                                                                           | Platform administrator and owner of the first workspace. Once someone turns on two-step sign-in, login returns `mfa_required` and needs that authenticator or a recovery code ([api.md](api.md)). Without either, run `down -v` and start again: never reset two-step sign-in in place. |
+| `lab-load-NNNN@example.test` | `docker compose -f deploy/lab/compose.yaml exec -T -e LOAD_USERS=500 -e LOAD_PASSWORD=<lab-only value> api python - < deploy/lab/load_seed.py` (refuses any database but `praxis_lab`) | Operators in the admin's workspace, not administrators. Used by the load test (`deploy/lab/load_test.py`) and the lifecycle drill.                                                                                                                                                      |
 
 ## Connections
 
