@@ -4783,6 +4783,10 @@ section[id] {
   position: sticky;
   top: 0;
   height: 100svh;
+  /* Pinned to the screen height: on a short screen the last items (Skills, account, sign out)
+     would be cut off, so the sidebar scrolls on its own. */
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 .real-back {
   display: flex;
@@ -6256,6 +6260,12 @@ section[id] {
 }
 .access-state-on {
   color: var(--sage-ink);
+}
+.access-qr {
+  display: block;
+  width: 12rem;
+  height: 12rem;
+  margin: 0.75rem 0;
 }
 .access-secret code,
 .access-link code,

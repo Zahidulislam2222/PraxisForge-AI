@@ -2,6 +2,14 @@
 
 This history records public capability changes. Deployment identifiers, private infrastructure, individual task records and sensitive operational incidents are intentionally excluded.
 
+## 2026-12-06 — Security and usability release (release 11)
+
+- Refreshed the pinned Python and Nginx base images with current security updates and removed the package installer (pip, setuptools) from the runtime image. Known critical findings fell from 3 to 2 in the core image (both without an upstream Debian fix yet) and from 6 to 0 in the web server image.
+- `/api/health` now answers 503 with a reason (instead of an error) while the database is unreachable; database connections give up after a configured timeout.
+- Two-step sign-in setup shows a QR code for authenticator apps (the key stays available as a fallback).
+- A wrong password now shows its error message; the console sidebar scrolls on shorter screens; addresses without a trailing slash redirect correctly behind the public proxy.
+- No schema change; deployed with a rehearsal on a restored copy, a pre-start data proof and file-parity verification.
+
 ## 2026-12-05 to 2026-12-06 — Ten-phase build (releases 06–10)
 
 - Versioned database migrations, separate database identities and row-level security per workspace; invitations, four workspace roles and TOTP two-step sign-in with recovery codes.

@@ -1,9 +1,9 @@
 {
   "hermesRevision": "30463589eb54fa0f48724594cc0e98e6b995729b",
   "archiveSha256": "23ebb3a3d521dc553cf5bb32aa00782dbbfd814272f842518333d499710d298f",
-  "pythonImage": "python@sha256:48b13b003dda20b16f9442b8475aa05fe21bf6579a8c881db92ffb4d8fd20f83",
-  "imageTag": "praxisforge-core:20261206-core-10",
-  "deploymentRelease": "20261206-core-10",
+  "pythonImage": "python@sha256:e60ad028afdcdd14772a3d46decf0eaf616720f9102aeb4397a2045ff6718c3d",
+  "imageTag": "praxisforge-core:20261206-core-11",
+  "deploymentRelease": "20261206-core-11",
   "dependencyPatch": "PyJWT2.15.1+certifi2026.10.18+Pillow13.0.0",
   "databaseBaseImage": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
   "pgvectorPackage": "0.8.7-2.pgdg13+1",

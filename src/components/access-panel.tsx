@@ -4,6 +4,7 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { z } from "zod";
 import { operationsContent, settings } from "@/lib/content";
 import { coreApi } from "@/lib/operations";
+import { SetupQr } from "./setup-qr";
 
 const c = operationsContent.access;
 export const workspaceRoles = [
@@ -235,6 +236,7 @@ export function AccessPanel({
       {enrolment && (
         <form onSubmit={confirm} className="real-form">
           <p>{c.mfaInstructions}</p>
+          <SetupQr uri={enrolment.uri} label={c.mfaQrLabel} />
           <p className="access-secret">
             <span>{c.mfaSecret}</span> <code>{enrolment.secret}</code>
           </p>

@@ -41,13 +41,13 @@
       "phase": 7,
       "name": "Scheduling and visibility",
       "state": "Live",
-      "evidence": "Schedules, quotas, fair claiming, alerts, health view, metrics, assistant feedback. Load test (lab, 500 users): 0 errors at about 30 requests/s, saturated in one API process. A live Telegram alert to the owner is pending the owner's pairing"
+      "evidence": "Schedules, quotas, fair claiming, alerts, health view, metrics, assistant feedback. Load test (lab, 500 users): 0 errors at about 30 requests/s, saturated in one API process. A live alert reached the owner's paired Telegram on 6 December 2026 (worker stopped for a drill: alert raised after 3 min 19 s, sent, resolved 15 s after the worker returned)"
     },
     {
       "phase": 8,
       "name": "Evaluation and recovery",
       "state": "Done with open items",
-      "evidence": "Workflow evaluation 0.873 (missed the 0.90 target); public assistant failed (widget hidden); adversarial suite 90/90; restore and failure drills passed; export and retention purge. Open: a security update of the web server image and the core image, scheduled backups"
+      "evidence": "Workflow evaluation 0.873 (missed the 0.90 target); public assistant failed (widget hidden); adversarial suite 90/90; restore and failure drills passed; export and retention purge; base-image security update shipped in release 11 (core 2 critical without an upstream fix, web server 0 critical). Open: scheduled backups (accepted risk: recovery point not bounded)"
     },
     {
       "phase": 9,

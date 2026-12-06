@@ -31,6 +31,9 @@ http {
   resolver_timeout 5s;
   server {
     listen __CONTAINER_PORT__;
+    # Redirects (for example /operations -> /operations/) stay relative: an absolute one names this
+    # container's own scheme and port (http://host:8080/...), which the public edge does not serve.
+    absolute_redirect off;
     root /usr/share/nginx/html;
     index index.html;
     include /etc/nginx/headers.conf;

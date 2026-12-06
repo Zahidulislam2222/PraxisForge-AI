@@ -4,7 +4,7 @@
   "releaseRoot": "/opt/praxisforge-example/site-releases",
   "port": 18080,
   "containerPort": 8080,
-  "image": "nginx@sha256:dc5069ad14f19660b141b21236140b91656bf89bbc3e2417c70ae650cd66104c",
+  "image": "nginx@sha256:8eb04fe3b385090e9aa02961f77398ad09b6bf33ab07f6669a5bb7acce22c0d3",
   "externalNetwork": "praxisforge-example-edge",
   "apiHost": "api",
   "apiPort": 8081,

@@ -4,7 +4,7 @@
   "maxArchiveBytes": 134217728,
   "maxExpandedBytes": 536870912,
   "maxArchiveMembers": 40000,
-  "outputDirectory": "build/core-10",
+  "outputDirectory": "build/core-11",
   "sourceDirectories": ["praxis", "data", "patches", "tests", "migrations"],
   "sourceFiles": [
     "Dockerfile",

@@ -394,11 +394,13 @@ export function Operations() {
   }, []);
   const fail = useCallback(
     (error: unknown) => {
-      setError(userMessage(error));
+      // Reset first: switchWorkspace clears the error, so setting it before would hide it (a wrong
+      // password at sign-in showed nothing at all).
       if (error instanceof ApiError && error.status === 401) {
         switchWorkspace("");
         setSession(null);
       }
+      setError(userMessage(error));
     },
     [switchWorkspace],
   );

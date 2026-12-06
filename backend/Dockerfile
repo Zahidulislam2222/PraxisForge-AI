@@ -1,6 +1,8 @@
 ARG PYTHON_IMAGE
 FROM ${PYTHON_IMAGE}
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1
+# Debian security updates on top of the pinned base digest (the base image lags its own fixes).
+RUN apt-get update     && apt-get upgrade -y --no-install-recommends     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY requirements.lock /app/requirements.lock
 RUN pip install --no-cache-dir --requirement /app/requirements.lock
@@ -9,6 +11,9 @@ RUN mkdir /opt/hermes && tar -xzf /tmp/hermes-pinned.tar.gz -C /opt/hermes --str
 COPY patches /app/patches
 RUN python /app/patches/patch_hermes.py /opt/hermes/pyproject.toml
 RUN pip install --no-cache-dir --no-deps --editable /opt/hermes
+# The installer is not needed at runtime: pip's vendored libraries and setuptools carried known
+# vulnerabilities (Phase 8 E6) and nothing in the service installs packages after the build.
+RUN python -m pip uninstall --yes setuptools pip
 COPY migrations /app/migrations
 COPY praxis /app/praxis
 COPY data /app/data

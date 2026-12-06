@@ -1,6 +1,6 @@
 # Engineering documentation
 
-This documentation describes the verified trusted-operator release 10 as of 6 December 2026. Proposed systems and objectives are explicitly identified as future work. Repository-relative paths describe public source; production topology, recovery material and private execution evidence stay outside public artifacts.
+This documentation describes the verified trusted-operator release 11 as of 6 December 2026. Proposed systems and objectives are explicitly identified as future work. Repository-relative paths describe public source; production topology, recovery material and private execution evidence stay outside public artifacts.
 
 | Guide                                                 | Purpose                                                           |
 | ----------------------------------------------------- | ----------------------------------------------------------------- |
