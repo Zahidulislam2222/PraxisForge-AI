@@ -25,7 +25,7 @@ Results that missed their targets are published, not hidden. The workflow evalua
 | ------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 11      | 6 December 2026 | Refreshed Python and Nginx base images and removed the package installer from the runtime. Health reports a database outage correctly. QR code for two-step setup                                                         |
 | 12      | 7 December 2026 | Website only: the sample workspace is renamed "Interactive walkthrough", and the legal pages are refreshed. The core was proven unchanged                                                                                 |
-| 13      | 7 December 2026 | Website only: no remaining "preview" or "pilot" wording. The status, changelog and capability pages describe the current release. The core was proven unchanged                                                           |
+| 13      | 7 December 2026 | Website only: consistent product naming across every page. The status, changelog and capability pages describe the current release. The core was proven unchanged                                                         |
 | 14      | 7 December 2026 | Website only: corrected public claims found by an independent review (automatic operator alerts named as the only messages sent without approval, the operations console described as production, current release number) |
 
 ## Next: planned work, in order
