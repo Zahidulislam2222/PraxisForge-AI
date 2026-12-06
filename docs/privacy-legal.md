@@ -10,10 +10,17 @@ This guide describes implemented behavior and decisions an operator must make be
 | Opaque session/CSRF hashes         | PostgreSQL; secure browser cookies hold token values         | Configured expiry; logout revokes; expired records cleaned on successful login         |
 | Login-attempt key/time             | PostgreSQL security limiting                                 | Key hashes email/client address; older attempts cleaned on successful login            |
 | Workspace text and source metadata | PostgreSQL evidence and selected model context               | Versioned active sources; deletion clears selected row content/removes retrieval       |
-| Requests/drafts/recipient details  | Tasks, events, approvals, commitments, receipts and episodes | Retained business history; no complete automated purge/export workflow                 |
+| Requests/drafts/recipient details  | Tasks, events, approvals, commitments, receipts and episodes | Retained business history for the life of the workspace; owner export (below)          |
 | Inference context/output           | Private local model and bounded application processing       | Temporary runtime handling; verify model/host logs and storage independently           |
 | Edge/host request metadata         | Hosting/TLS/CDN infrastructure                               | Operator/provider settings; no claimed universal retention period                      |
 | Database backups                   | Encrypted off-host artifacts                                 | Full dumps include authentication records; retention/deletion remains operator-managed |
+
+## Retention, export and deletion (release 10)
+
+- **Owner export.** A workspace owner with two-step sign-in can download the workspace's business records as JSON (Health tab, `GET /api/workspaces/{id}/export`): documents, deletion records, tasks and their events, approvals, receipts, commitments, memory, batches, actions and their history, connections (account and status only), schedules and the audit log. It contains no password hashes, two-step secrets, recovery codes, sessions or connection tokens. Each export, and each refused one, is audited. A workspace larger than `PRAXIS_EXPORT_MAX_BYTES` is refused, not truncated; the operator then exports the database. One export runs at a time per API process; a second request at the same moment is asked to try again. An export briefly needs about two to three times `PRAXIS_EXPORT_MAX_BYTES` of API memory, so keep the limit well below the API container's memory.
+- **Purged automatically.** Resolved alerts (with their delivered notifications) after `PRAXIS_RETENTION_ALERT_DAYS` (90), assistant feedback verdicts after `PRAXIS_RETENTION_FEEDBACK_DAYS` (180) and schedule run history after `PRAXIS_RETENTION_OCCURRENCE_DAYS` (90), checked hourly. Open alerts are never purged.
+- **Kept.** Tasks, events, approvals, receipts, actions and the audit log are business records kept for the life of the workspace; there is no automatic purge of them. Login attempts and sessions are cleaned as described above.
+- **Deletion limit.** Deleting a document removes its text, chunks and derived memory, and leaves a deletion record. Drafts, approvals and receipts produced earlier from that document are business records and keep what they said; they appear in the export.
 
 The current configured session duration is eight hours. Duration is configurable; cookie expiry does not erase all historical business data. Source deletion is not complete erasure: older versions, drafts, events, receipts, episodes, logs and existing backups may contain derived or copied material. Do not promise immediate global deletion.
 

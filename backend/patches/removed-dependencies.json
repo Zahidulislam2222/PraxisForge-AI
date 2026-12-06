@@ -1,0 +1,8 @@
+[
+  {
+    "package": "browser-harness",
+    "version": "0.1.13",
+    "with": ["cdp-use", "fetch-use"],
+    "reason": "Only used by Hermes browser tools, which are disabled (enabled_toolsets=[]). It pins pillow==12.3.0, which has 42 advisories. Hermes is installed with --no-deps, so its declared requirement is intentionally unmet; AIAgent constructs with zero tools without it (verified 2026-12-05)."
+  }
+]

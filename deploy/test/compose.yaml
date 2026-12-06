@@ -1,0 +1,54 @@
+# Disposable local test stack: real PostgreSQL plus the pinned core image,
+# with current backend source mounted read-only. Synthetic values only.
+# Run: docker compose -f deploy/test/compose.yaml run --rm tests
+name: praxisforge-test
+
+services:
+  db:
+    image: ${PRAXIS_TEST_DB_IMAGE:-praxisforge-db:pg18.7-pgvector0.8.7}
+    environment:
+      POSTGRES_USER: praxis_test_owner
+      POSTGRES_PASSWORD: test-only-owner-password
+      POSTGRES_DB: praxis_qa
+    tmpfs:
+      - /var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U praxis_test_owner -d praxis_qa"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [test]
+
+  tests:
+    image: ${PRAXIS_TEST_IMAGE:-praxisforge-core:20261205-core-06}
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: ../../backend/.env.public.example
+    environment:
+      # Two identities, as in production: runtime (data only) and migration (schema owner).
+      PRAXIS_DATABASE_URL: postgresql://praxis_runtime_test:test-only-runtime-password@db:5432/praxis_qa
+      PRAXIS_DB_RUNTIME_ROLE: praxis_runtime_test
+      PRAXIS_MIGRATION_DATABASE_URL: postgresql://praxis_test_owner:test-only-owner-password@db:5432/praxis_qa
+      PRAXIS_DB_OWNER_ROLE: praxis_schema_owner
+      PRAXIS_RUNTIME_DIR: /tmp/praxis-runtime
+      PRAXIS_PROMPTS_FILE: /app/data/prompts.json
+      PRAXIS_ASSISTANT_KNOWLEDGE_FILE: /app/data/assistant-knowledge.json
+      PRAXIS_ACTION_POLICIES_FILE: /app/data/action-policies.json
+      PRAXIS_CONNECTORS_FILE: /app/data/connectors.json
+      PRAXIS_SIMULATOR_JOURNAL: /tmp/praxis-runtime/simulator/journal.jsonl
+      PYTHONPATH: /app:/app/vendor
+    volumes:
+      - ../../backend/praxis:/app/praxis:ro
+      - ../../backend/data:/app/data:ro
+      - ../../backend/tests:/app/tests:ro
+      - ../../backend/migrations:/app/migrations:ro
+      - ../../backend/evals:/app/evals:ro
+      - ../../backend/.env.public.example:/app/.env.example:ro
+    working_dir: /app
+    command: ["python", "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]
+    networks: [test]
+
+networks:
+  test:
+    internal: true

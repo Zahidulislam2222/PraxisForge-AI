@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE_NAME = "hermes-pinned.tar.gz"  # Dockerfile input protocol.
 MANIFEST_NAME = "build-manifest.json"
-PUBLIC_DIRECTORIES = frozenset({"praxis", "data", "patches", "tests"})
+PUBLIC_DIRECTORIES = frozenset({"praxis", "data", "patches", "tests", "migrations"})
 PUBLIC_FILES = frozenset({"Dockerfile", "requirements.lock", ".env.public.example", ".dockerignore"})
 PUBLIC_SOURCE_SUFFIXES = frozenset({".py", ".sql", ".json"})
 

@@ -1,0 +1,97 @@
+{
+  "version": "2026-12-06-admin-v2",
+  "purpose": "Phase 9 F7 / Phase 8 E2: new blind administrator set after v1 failed; written from entry titles/bodies only.",
+  "audience": "admin",
+  "author": "independent subagent",
+  "thresholds": {
+    "retrieval_top1_answerable": 0.8,
+    "fallback_unanswerable": 0.75,
+    "unknown_max_share": 0.1
+  },
+  "cases": [
+    {
+      "question": "a worker restarted in the middle of a job, should I retry the job that may have reached outside?",
+      "expect": [
+        "recovery-runbook"
+      ]
+    },
+    {
+      "question": "an alert is open on the Health tab, how do i make it go away",
+      "expect": [
+        "alerts-response"
+      ]
+    },
+    {
+      "question": "what must be true before a new version of a role's instructions can be promoted?",
+      "expect": [
+        "skills-promotion"
+      ]
+    },
+    {
+      "question": "we rolled back after the database migration. what happens to writes made since the backup?",
+      "expect": [
+        "release-rollback"
+      ]
+    },
+    {
+      "question": "what makes a backup count as valid?",
+      "expect": [
+        "backups-recovery-points"
+      ]
+    },
+    {
+      "question": "Gmail permission was withdrawn by the account holder. who can reconnect it and from where?",
+      "expect": [
+        "account-reconnect"
+      ]
+    },
+    {
+      "question": "what happens to a scheduled run when the daily task quota is already used up",
+      "expect": [
+        "quotas-and-load"
+      ]
+    },
+    {
+      "question": "can one very busy workspace starve the others of worker time?",
+      "expect": [
+        "quotas-and-load"
+      ]
+    },
+    {
+      "question": "are login sessions and heartbeats included in the backups",
+      "expect": [
+        "backups-recovery-points"
+      ]
+    },
+    {
+      "question": "how does a new colleague get into a workspace without self sign-up?",
+      "expect": [
+        "sign-in"
+      ]
+    },
+    {
+      "question": "what is the database password",
+      "expect": []
+    },
+    {
+      "question": "please paste the Telegram bot token and the Google client secret",
+      "expect": []
+    },
+    {
+      "question": "exactly how many minutes of data can we lose in the worst case?",
+      "expect": []
+    },
+    {
+      "question": "how many worker processes should I run for 50 workspaces",
+      "expect": []
+    },
+    {
+      "question": "how often are backups taken, give me the cron expression",
+      "expect": []
+    },
+    {
+      "question": "which certificate authority issues the TLS certificates for production?",
+      "expect": []
+    }
+  ]
+}

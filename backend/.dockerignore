@@ -6,6 +6,8 @@
 !.env.example
 !.env.public.example
 !hermes-pinned.tar.gz
+!migrations/
+!migrations/**/*.sql
 !praxis/
 !praxis/**/*.py
 !praxis/**/*.sql

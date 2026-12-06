@@ -43,13 +43,17 @@ jobs:
       CI_DB_USER: test_ci_user
       CI_DB_PASSWORD: test-ci-database-password
       CI_DB_NAME: praxis_qa
+      CI_RUNTIME_DB_USER: praxis_runtime_ci
+      CI_RUNTIME_DB_PASSWORD: test-ci-runtime-password
       CI_DB_HOST: 127.0.0.1
       CI_DB_PORT: "5432"
       CI_MODEL_ID: test-model-never-invoked
       PIP_DISABLE_PIP_VERSION_CHECK: "1"
     services:
       postgres:
-        image: postgres@sha256:5a5a84b19854a9ffaa54082c166ff4ec27473a361e496e5ea167f298f2da9722
+        # Official pgvector 0.8.7 on PostgreSQL 18.7 trixie (migration 0006 needs the extension). Production
+        # builds the same versions from deploy/core/database.Dockerfile; a service container cannot build.
+        image: pgvector/pgvector@sha256:ab49524d18df7200b74ac9a475e1db6297fc1eb57da4c214c63d10ecc4b754fa
         env:
           POSTGRES_USER: ${{ env.CI_DB_USER }}
           POSTGRES_PASSWORD: ${{ env.CI_DB_PASSWORD }}
@@ -76,6 +80,12 @@ jobs:
       - run: python -m ruff check praxis tests patches ../scripts/prepare-core-build.py ../.github/scripts
         working-directory: backend
       - run: python -m mypy --config-file backend/pyproject.toml backend/praxis
+      # Phase 10 G2 and Phase 8 E3: evaluation set hashes, spent status and leakage; every listed
+      # adversarial test exists (no private data needed).
+      - run: python evals/dataset_check.py
+        working-directory: backend
+      - run: python evals/adversarial_suite.py > /dev/null
+        working-directory: backend
       - run: python scripts/prepare-core-build.py
       # Source preparation verifies pinned upstream bytes; no image build/push,
       # model inference, deployment, retained artifacts or cache are performed.

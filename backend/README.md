@@ -6,16 +6,21 @@ Read the [architecture](../docs/architecture.md), [API](../docs/api.md), [config
 
 ## Components
 
-| Module                              | Responsibility                                                                            |
-| ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| `praxis/api.py`                     | Authentication, authorization, knowledge/tasks, approval transaction, health/capabilities |
-| `praxis/worker.py`                  | PostgreSQL claiming, fenced leases, role progression, cancellation/failure                |
-| `praxis/brain.py`                   | Isolated Hermes subprocess and structured-output boundary                                 |
-| `praxis/model_protocol.py`          | Local model availability and protocol integration                                         |
-| `praxis/contracts.py`               | Strict request and model-output schemas                                                   |
-| `praxis/settings.py`                | Application, inference-child, bootstrap and deployment settings                           |
-| `praxis/db.py`, `praxis/schema.sql` | Database connections and versioned schema bootstrap                                       |
-| `data/prompts.json`                 | Maintained role instructions and output expectations                                      |
+| Module                             | Responsibility                                                                            |
+| ---------------------------------- | ----------------------------------------------------------------------------------------- |
+| `praxis/api.py`                    | Authentication, authorization, knowledge/tasks, approval transaction, health/capabilities |
+| `praxis/worker.py`                 | PostgreSQL claiming, fenced leases, role progression, cancellation/failure                |
+| `praxis/brain.py`                  | Isolated Hermes subprocess and structured-output boundary                                 |
+| `praxis/model_protocol.py`         | Local model availability and protocol integration                                         |
+| `praxis/contracts.py`              | Strict request and model-output schemas                                                   |
+| `praxis/settings.py`               | Application, inference-child, bootstrap and deployment settings                           |
+| `praxis/db.py`                     | Runtime database connections with statement and lock timeouts; schema-version gate        |
+| `praxis/migrate.py`, `migrations/` | Checksummed versioned migrations and role privileges, run by a separate one-shot identity |
+| `praxis/observability.py`          | JSON logs and request correlation IDs                                                     |
+| `praxis/spend.py`                  | Hosted-inference spend ledger with worst-case reservations                                |
+| `praxis/assistant.py`              | Project help assistant: audience-filtered retrieval and validated model answers           |
+| `data/assistant-*.json`            | Maintained assistant knowledge and the request-size contract shared with the browser      |
+| `data/prompts.json`                | Maintained role instructions and output expectations                                      |
 
 ## Local setup
 
@@ -24,11 +29,12 @@ Python 3.14, PostgreSQL 18 and a separately configured Ollama service are requir
 With the environment loaded and the pinned Hermes import available, run from `backend/` in separate terminals:
 
 ```sh
+python -m praxis.migrate     # once, with the migration login (PRAXIS_MIGRATION_DATABASE_URL)
 python -m praxis.serve
 python -m praxis.worker
 ```
 
-API startup migrates the schema and creates the configured owner/workspace when absent. Changing the configured owner password updates its hash on startup and revokes existing owner sessions. This is a security-sensitive bootstrap operation, not a general account administration API.
+Migrations run only as that separate job: the API refuses to start on a schema mismatch. API startup creates the configured administrator and first workspace when absent. Changing the configured administrator password updates its hash on startup and revokes that administrator's sessions. This is a security-sensitive bootstrap operation, not a general account administration API.
 
 ## Verification
 
@@ -40,10 +46,10 @@ python -m mypy --config-file backend/pyproject.toml backend/praxis
 PYTHONPATH=backend python -m pytest -q backend/tests
 ```
 
-Tests use real PostgreSQL. Inspect [fixtures](tests/conftest.py): they refuse other database names and truncate QA state. Never point tests at valuable data. Ensure the DSN names the disposable QA database rather than the example's application database. Host test execution uses the repository root because configuration inventory expects `backend/.env.example`; running from `backend/` changes that relative lookup. The final release ran 23 regressions inside the immutable image, plus real local and production UI workflows.
+Tests use real PostgreSQL. Inspect [fixtures](tests/conftest.py): they refuse other database names and truncate QA state. Never point tests at valuable data. Ensure the DSN names the disposable QA database rather than the example's application database. Host test execution uses the repository root because configuration inventory expects `backend/.env.example`; running from `backend/` changes that relative lookup. Each release runs the full suite inside the immutable candidate image against a disposable PostgreSQL ([deploy/test/compose.yaml](../deploy/test/compose.yaml)).
 
 See [evaluation](../docs/evaluation.md) and [operations](../docs/operations.md). A model process exiting successfully does not complete a task; the business outcome requires the approved transaction and receipt.
 
 ## Boundaries
 
-Supported account is `internal-drafts`; supported operation is `record_draft_and_commitments`. External email/CRM delivery, arbitrary browser/shell tools, public registration, OIDC, MFA and independent hostile-tenant service are unconfigured. Retrieval uses bounded text evidence without OCR/vector indexing. Generated prose requires human review. Privacy lifecycle automation, metrics export, WAL/PITR and clean-host recovery remain planned.
+Internal drafts commit through `internal-drafts` / `record_draft_and_commitments`. External actions (Gmail send, Drive upload, Telegram alerts) go only through approved manifests and the separate executor, to owner-controlled boundaries in this release. Two-step sign-in, invitations, four workspace roles and row-level security are on. Retrieval is hybrid lexical and pgvector search without OCR. Arbitrary browser/shell tools, public registration, OIDC and independent hostile-tenant service are not offered. Generated prose requires human review. Scheduled backups, WAL/PITR and clean-host recovery remain planned. The current route list is in [docs/api.md](../docs/api.md).

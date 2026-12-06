@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { content, settings } from "@/lib/content";
+import { AssistantWidget } from "@/components/assistant-widget";
 import { MotionProvider } from "@/components/motion-provider";
 import { routeMetadata } from "@/lib/site-routing";
 import "lenis/dist/lenis.css";
@@ -24,6 +25,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <MotionProvider>{children}</MotionProvider>
+        {settings.core.assistant.released && <AssistantWidget />}
       </body>
     </html>
   );

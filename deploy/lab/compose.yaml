@@ -1,0 +1,135 @@
+# Phase 10 G1: the engineering lab. An on-demand local stack for experiments with its OWN database,
+# synthetic data only and the private local model. It reads no private file: every value is either the
+# public example (backend/.env.public.example) or a lab-only literal below. It shares no network or
+# volume with production, the evaluation stack or any other project, except the local model weights
+# volume used by the retrieval evaluation, mounted read-only (a lab experiment cannot change the
+# weights an evaluation relies on). The chat model tag is the tested pin also used by
+# deploy/test/retrieval-eval.yaml; PRAXIS_LAB_MODEL_ID overrides it for an experiment.
+# Isolation check: deploy/lab/check_isolation.py.
+#   docker compose -f deploy/lab/compose.yaml up -d --wait      # web on 127.0.0.1:${PRAXIS_LAB_PORT:-18490}
+#   docker compose -f deploy/lab/compose.yaml down -v           # discard the lab database
+name: praxisforge-lab
+
+x-lab-env: &lab-env
+  PRAXIS_DATABASE_URL: postgresql://praxis_lab_app:lab-only-app-password@db:5432/praxis_lab
+  PRAXIS_DB_RUNTIME_ROLE: praxis_lab_app
+  PRAXIS_DB_EXECUTOR_ROLE: praxis_lab_executor
+  PRAXIS_MIGRATION_DATABASE_URL: postgresql://praxis_lab_owner:lab-only-owner-password@db:5432/praxis_lab
+  PRAXIS_DB_OWNER_ROLE: praxis_lab_schema_owner
+  PRAXIS_ADMIN_EMAIL: lab-admin@example.test
+  PRAXIS_ADMIN_PASSWORD: lab-only-admin-password
+  # Same variable as the published port below, so a changed port keeps the exact-origin check working.
+  PRAXIS_ORIGIN: http://127.0.0.1:${PRAXIS_LAB_PORT:-18490}
+  PRAXIS_ALLOWED_HOSTS: '["127.0.0.1","api"]'
+  PRAXIS_COOKIE_SECURE: "false"
+  PRAXIS_RUNTIME_DIR: /tmp/praxis-runtime
+  # The public example's repository-relative paths, as the image lays them out (as in deploy/test).
+  PRAXIS_PROMPTS_FILE: /app/data/prompts.json
+  PRAXIS_ASSISTANT_KNOWLEDGE_FILE: /app/data/assistant-knowledge.json
+  PRAXIS_ACTION_POLICIES_FILE: /app/data/action-policies.json
+  PRAXIS_CONNECTORS_FILE: /app/data/connectors.json
+  PRAXIS_MODEL_URL: http://model:11434/v1
+  PRAXIS_MODEL_ID: ${PRAXIS_LAB_MODEL_ID:-qwen3:4b-instruct-2507-q4_K_M}
+  PRAXIS_EMBEDDING_PROVIDER: ollama
+  PRAXIS_EMBEDDING_MODEL: nomic-embed-text
+  PRAXIS_INFERENCE_PROFILE: local
+  PRAXIS_HOSTED_INFERENCE_APPROVED: "false"
+  PRAXIS_CONNECTORS_ENABLED: "false"
+  PRAXIS_SKILL_EVALUATION_ENABLED: "false"
+  PYTHONPATH: /app:/app/vendor
+
+x-lab-code: &lab-code
+  - ../../backend/praxis:/app/praxis:ro
+  - ../../backend/data:/app/data:ro
+  - ../../backend/migrations:/app/migrations:ro
+
+services:
+  db:
+    image: ${PRAXIS_LAB_DB_IMAGE:-praxisforge-db:pg18.7-pgvector0.8.7}
+    environment:
+      POSTGRES_USER: praxis_lab_owner
+      POSTGRES_PASSWORD: lab-only-owner-password
+      POSTGRES_DB: praxis_lab
+      APP_DB_USER: praxis_lab_app
+      APP_DB_PASSWORD: lab-only-app-password
+      EXECUTOR_DB_USER: praxis_lab_executor
+      EXECUTOR_DB_PASSWORD: lab-only-executor-password
+    volumes:
+      - lab-database:/var/lib/postgresql
+      - ../core/init-database.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U praxis_lab_owner -d praxis_lab"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [lab]
+
+  model:
+    image: ollama/ollama@sha256:adca95a12c2b386a8f9a995e7fa0600e187e3323b5e5522f5a6c3b1ec73eff99
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes:
+      # Local weights only (prepared once for the retrieval evaluation); no production data. Read-only.
+      - praxis-ret-eval-models:/root/.ollama:ro
+    networks: [lab]
+
+  migrate:
+    image: ${PRAXIS_LAB_CORE_IMAGE:?Set the core image}
+    env_file: ../../backend/.env.public.example
+    environment: *lab-env
+    command: ["python", "-m", "praxis.migrate"]
+    volumes: *lab-code
+    restart: "no"
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [lab]
+
+  api:
+    image: ${PRAXIS_LAB_CORE_IMAGE:?Set the core image}
+    env_file: ../../backend/.env.public.example
+    environment: *lab-env
+    command: ["python", "-m", "praxis.serve"]
+    volumes: *lab-code
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-m", "praxis.health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [lab]
+
+  worker:
+    image: ${PRAXIS_LAB_CORE_IMAGE:?Set the core image}
+    env_file: ../../backend/.env.public.example
+    environment: *lab-env
+    command: ["python", "-m", "praxis.worker"]
+    volumes: *lab-code
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [lab]
+
+  web:
+    image: ${PRAXIS_LAB_WEB_IMAGE:-nginx:1.29-alpine}
+    volumes:
+      - ../../out:/usr/share/nginx/html:ro
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../headers.conf:/etc/nginx/headers.conf:ro
+    ports: ["127.0.0.1:${PRAXIS_LAB_PORT:-18490}:8080"]
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [lab, lab-edge]
+
+networks:
+  # The lab's own networks: the internal one has no route out; only the web front is published,
+  # on loopback, through lab-edge.
+  lab:
+    internal: true
+  lab-edge: {}
+
+volumes:
+  lab-database:
+  praxis-ret-eval-models:
+    external: true

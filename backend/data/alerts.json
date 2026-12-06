@@ -1,0 +1,53 @@
+{
+  "version": "2026-12-06c",
+  "note": "Operational alert kinds (Phase 7, D7). Fixed texts only: an alert never carries document text, email text, names or tokens. 'notify' false means another notification already covers it, or no running process could deliver it: notifications are sent by the executor, so its own stop is shown on the Health tab, in metrics and in the administrator's assistant status, and needs an off-host check to reach a phone.",
+  "unknownKind": {
+    "severity": "warning",
+    "title": "Operational alert",
+    "action": "Check the Health tab and the service logs."
+  },
+  "kinds": {
+    "worker_stale": {
+      "scope": "platform",
+      "severity": "critical",
+      "notify": true,
+      "title": "The task worker has stopped reporting",
+      "action": "Check the worker container and its logs; queued tasks wait until it is back."
+    },
+    "executor_stale": {
+      "scope": "platform",
+      "severity": "critical",
+      "notify": false,
+      "title": "The action executor has stopped reporting",
+      "action": "Check the executor container and its logs; approved actions wait until it is back."
+    },
+    "queue_stuck": {
+      "scope": "workspace",
+      "severity": "warning",
+      "notify": true,
+      "title": "A task has been waiting in the queue too long",
+      "action": "Check the Health tab: the worker may be busy, paused or out of budget."
+    },
+    "action_referred": {
+      "scope": "workspace",
+      "severity": "warning",
+      "notify": false,
+      "title": "An action needs a person to confirm what happened",
+      "action": "Open Actions and record the real outcome."
+    },
+    "connector_reconnect": {
+      "scope": "workspace",
+      "severity": "warning",
+      "notify": true,
+      "title": "A connected account needs to be connected again",
+      "action": "Open Connections and reconnect or remove the account."
+    },
+    "schedule_late": {
+      "scope": "workspace",
+      "severity": "warning",
+      "notify": true,
+      "title": "A schedule is running late",
+      "action": "Check the Health tab: the worker may be stopped or the schedule may be paused by the system."
+    }
+  }
+}

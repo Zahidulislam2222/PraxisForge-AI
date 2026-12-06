@@ -2,6 +2,17 @@
 
 This history records public capability changes. Deployment identifiers, private infrastructure, individual task records and sensitive operational incidents are intentionally excluded.
 
+## 2026-12-05 to 2026-12-06 — Ten-phase build (releases 06–10)
+
+- Versioned database migrations, separate database identities and row-level security per workspace; invitations, four workspace roles and TOTP two-step sign-in with recovery codes.
+- Durable batches with dependencies, a failure taxonomy, retries with backoff and dead letters.
+- Knowledge base with permission-filtered hybrid search (pgvector), citations, corrected and expiring memory, and deletion records that survive restores.
+- Exact approvals of immutable action manifests and a separate executor with idempotent, never-resent sends; Gmail, Drive and Telegram connectors behind it with owner-controlled boundaries.
+- Schedules (daylight-saving aware, missed-run policies), workspace quotas, fair claiming, alerts, a health view with objectives, metrics and assistant feedback.
+- Versioned role prompts ("skills") with an evaluation gate, promotion lock and rollback; an administrator help assistant.
+- Owner workspace export, a retention purge for operational records, and a degradation banner in the console.
+- Evaluation sets with a manifest, a held-out ledger and leakage checks; adversarial, failure, restore and load drills; SBOMs and a signed evidence manifest. Failed results (the workflow target and the public assistant) are published in [evaluation](docs/evaluation.md).
+
 ## 2026-10-16 — Publication documentation
 
 - Added public engineering guides for architecture, setup, API, integration status, deployment/operations, threat model, privacy, evaluation, disaster recovery, future capacity/SLO and the ten-phase roadmap.

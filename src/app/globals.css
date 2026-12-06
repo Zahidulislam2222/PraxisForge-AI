@@ -30,6 +30,8 @@
   --copper-light: #f1e4d9;
   --sage: #e7ece3;
   --sage-ink: #415b3e;
+  --danger-tint: #f4e4df;
+  --danger-ink: #8b3824;
   --dark: #151714;
   --white: #fffefa;
   --radius: 3px;
@@ -4750,7 +4752,8 @@ section[id] {
   font-weight: 500;
 }
 .real-login input,
-.real-form input:not([type="checkbox"]),
+.real-form input:not([type="checkbox"]):not([type="radio"]),
+.real-form select,
 .real-form textarea,
 .real-workspace-label select {
   width: 100%;
@@ -4987,8 +4990,8 @@ section[id] {
 }
 .real-status-failed,
 .real-status-blocked {
-  background: #f4e4df;
-  color: #8b3824;
+  background: var(--danger-tint);
+  color: var(--danger-ink);
 }
 .real-empty {
   color: var(--muted);
@@ -4996,8 +4999,8 @@ section[id] {
   font-size: 14px;
 }
 .real-error {
-  background: #f4e4df;
-  color: #8b3824;
+  background: var(--danger-tint);
+  color: var(--danger-ink);
   padding: 15px 20px;
   font-size: 14px;
   overflow-wrap: anywhere;
@@ -5174,13 +5177,15 @@ section[id] {
     align-self: flex-start;
   }
   .real-sidebar nav {
-    display: flex;
-    justify-content: space-between;
+    /* Six sections in two even rows of three on every narrow width. */
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 4px;
   }
   .real-sidebar nav button {
     flex-direction: column;
     gap: 5px;
+    min-width: 0;
     padding: 10px 7px;
     font-size: 11px;
   }
@@ -6053,4 +6058,585 @@ section[id] {
     flex-direction: column;
     align-items: stretch;
   }
+}
+
+/* Project help assistant: values come from the :root tokens above. */
+.assistant {
+  position: fixed;
+  right: var(--space-sm);
+  bottom: var(--space-sm);
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-xs);
+  max-width: calc(100vw - 2 * var(--space-sm));
+}
+.assistant-launcher {
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--dark) 18%, transparent);
+}
+.assistant-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  width: min(420px, calc(100vw - 2 * var(--space-sm)));
+  /* Leave room for the launcher below and the site header above. */
+  max-height: min(640px, calc(100dvh - 160px));
+  padding: var(--space-sm);
+  background: var(--white);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: 0 16px 48px color-mix(in srgb, var(--dark) 20%, transparent);
+  overflow: hidden;
+}
+.assistant-panel[hidden] {
+  display: none;
+}
+.assistant-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+.assistant-header h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+.assistant-icon {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: transparent;
+  font-size: 22px;
+  line-height: 1;
+}
+.assistant-icon:hover {
+  border-color: var(--line);
+}
+.assistant-disclosure,
+.assistant-privacy,
+.assistant-count,
+.assistant-meta,
+.assistant-empty,
+.assistant-thinking {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.assistant-disclosure {
+  padding: var(--space-xs);
+  background: var(--sage);
+  color: var(--sage-ink);
+  border-radius: var(--radius);
+}
+.assistant-log {
+  flex: 1 1 auto;
+  min-height: 96px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+.assistant-turn {
+  padding: var(--space-xs);
+  border-radius: var(--radius);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.assistant-turn p {
+  margin: 0 0 4px;
+}
+.assistant-turn-user {
+  background: var(--paper-deep);
+}
+.assistant-turn-assistant {
+  background: var(--paper);
+}
+.assistant-turn-notice {
+  background: var(--copper-light);
+}
+.assistant-speaker {
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.assistant-sources {
+  margin: 0;
+  padding-left: var(--space-sm);
+  font-size: 13px;
+}
+.assistant-turn a,
+.assistant-contact {
+  color: var(--copper);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.assistant-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.assistant-form label {
+  font-size: 12px;
+  font-weight: 600;
+}
+.assistant-form textarea {
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-xs);
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  resize: vertical;
+}
+.assistant-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+}
+.assistant-actions .button {
+  min-height: 44px;
+  padding: 10px 18px;
+}
+.assistant-actions .button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+.assistant-contact {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 13px;
+}
+@media print {
+  .assistant {
+    display: none;
+  }
+}
+
+/* Workspace access panel (Phase 2): values come from the :root tokens. */
+.real-role {
+  margin: 0 0 var(--space-sm);
+  font-size: 12px;
+  color: var(--muted);
+}
+.access-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: var(--space-md);
+  font-size: 14px;
+}
+.access-table th,
+.access-table td {
+  padding: var(--space-xs);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.access-table select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.access-state {
+  margin: 0 0 var(--space-sm);
+}
+.access-state-on {
+  color: var(--sage-ink);
+}
+.access-secret code,
+.access-link code,
+.access-codes code {
+  font-family: var(--mono);
+  overflow-wrap: anywhere;
+}
+.access-codes ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: var(--space-xs);
+  padding-left: var(--space-sm);
+}
+.access-link {
+  padding: var(--space-sm);
+  background: var(--copper-light);
+  border-radius: var(--radius);
+  margin-bottom: var(--space-sm);
+}
+.access-invitations {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+}
+.access-invitations li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+/* Batches tab (Phase 3): reuses the access panel tokens. */
+.batch-form {
+  margin-bottom: var(--space-md);
+}
+.batch-form small {
+  display: block;
+  color: var(--muted);
+}
+.batch-list,
+.batch-dead {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: var(--space-xs);
+  margin-bottom: var(--space-md);
+}
+.batch-list li,
+.batch-dead li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--line);
+}
+.batch-list li > div,
+.batch-dead li > div {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  flex: 1 1 16rem;
+}
+.batch-list small,
+.batch-dead small {
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.batch-list progress {
+  width: 100%;
+  height: 8px;
+  accent-color: var(--sage-ink);
+}
+.batch-detail {
+  overflow-x: auto;
+  margin-bottom: var(--space-md);
+}
+
+/* Knowledge and memory tabs (Phase 4): existing tokens only. */
+.real-form small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.knowledge-roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+}
+.knowledge-roles legend,
+.knowledge-roles > p {
+  flex-basis: 100%;
+}
+.knowledge-state {
+  display: inline-block;
+  margin: var(--space-xs) 0;
+  white-space: normal;
+}
+.knowledge-state-ready {
+  background: var(--sage);
+  color: var(--sage-ink);
+}
+.knowledge-answer {
+  margin-top: var(--space-md);
+}
+.knowledge-citations {
+  display: grid;
+  gap: var(--space-md);
+  padding-left: 1.25rem;
+}
+.knowledge-citations blockquote {
+  margin: 0;
+  padding-left: var(--space-sm);
+  border-left: 2px solid var(--line);
+}
+/* The scrolling, focusable region around a long excerpt. */
+.knowledge-excerpt {
+  margin: var(--space-xs) 0;
+  max-height: 220px;
+  overflow: auto;
+}
+.knowledge-citations small {
+  color: var(--muted);
+}
+/* Only the expired summary itself reads as struck out, never the explanation beside it. */
+.memory-expired > p.memory-summary {
+  color: var(--muted);
+  text-decoration: line-through;
+}
+.real-memory-item .real-status {
+  display: inline-block;
+  margin: 0 var(--space-xs) var(--space-xs) 0;
+  /* Long labels such as the expiry note must wrap at 320px. */
+  white-space: normal;
+}
+.real-memory-item details {
+  margin: var(--space-xs) 0;
+}
+
+/* Phase 5 actions console: exact previews, change tables and queues. */
+.action-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+.action-heading .real-text-button {
+  margin-top: 0;
+}
+.action-queue {
+  margin-top: var(--space-md);
+}
+.action-item h4 {
+  margin: 0 0 var(--space-xs);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+.action-facts {
+  display: grid;
+  gap: var(--space-xs);
+  margin: 0 0 var(--space-xs);
+}
+.action-facts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 9rem) minmax(0, 1fr);
+  gap: var(--space-sm);
+}
+.action-facts dt {
+  color: var(--muted);
+}
+.action-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.action-value {
+  white-space: pre-wrap;
+}
+.action-facts code {
+  font-family: var(--mono);
+}
+/* Labels in .real-form are grids; a choice keeps its box and text on one line. */
+.real-form label.action-choice,
+.action-choice {
+  display: flex;
+  gap: var(--space-xs);
+  align-items: center;
+  min-height: 24px;
+}
+.action-history {
+  margin: var(--space-xs) 0 0;
+  padding-left: var(--space-md);
+  color: var(--muted);
+  font-size: 13px;
+}
+.action-diff {
+  overflow-x: auto;
+  margin-top: var(--space-xs);
+}
+.action-diff table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+.action-diff caption {
+  text-align: left;
+  font-weight: 600;
+  padding-bottom: var(--space-xs);
+}
+.action-diff th,
+.action-diff td {
+  border-top: 1px solid var(--line);
+  padding: 6px 8px;
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+@media (max-width: 480px) {
+  .action-facts > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+
+/* A field whose hint is outside its label (Actions destination). */
+.action-field {
+  display: grid;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* A 64-character fingerprint must wrap on a 320px screen. */
+.action-digest {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+/* Phase 7: Health indicators, alerts and schedule rows (tokens only). */
+.real-list {
+  list-style: none;
+  margin: 0 0 20px;
+  padding: 0;
+}
+.real-list .real-connection > div {
+  display: grid;
+  gap: 6px;
+}
+.real-list .real-connection > div span {
+  text-align: left;
+}
+.real-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: flex-end;
+}
+.real-indicators {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  border: 1px solid var(--line);
+  margin: 20px 0;
+}
+.real-indicator {
+  padding: 20px;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+  border-top: 3px solid transparent;
+}
+.real-indicator span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.real-indicator strong {
+  font: 400 30px/1.1 var(--serif);
+}
+.real-indicator-ok {
+  border-top-color: var(--sage-ink);
+}
+.real-indicator-breach {
+  border-top-color: var(--danger-ink);
+}
+.real-alert-critical strong,
+.real-indicator-breach strong {
+  color: var(--danger-ink);
+}
+/* Phase 8 (E10): service degradation banner, same error palette as .real-error. */
+.real-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  padding: 14px 20px;
+  margin: 0 0 20px;
+  border-left: 4px solid var(--line);
+  font-size: 14px;
+}
+.real-banner span {
+  flex: 1 1 240px;
+  overflow-wrap: anywhere;
+}
+.real-banner-critical {
+  background: var(--danger-tint);
+  color: var(--danger-ink);
+  border-left-color: var(--danger-ink);
+}
+.real-banner-warning {
+  background: var(--sage);
+  color: var(--sage-ink);
+  border-left-color: var(--sage-ink);
+}
+@media (max-width: 640px) {
+  .real-list .real-connection {
+    flex-direction: column;
+  }
+  .real-actions {
+    justify-content: flex-start;
+  }
+}
+.assistant-feedback {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs, 8px);
+}
+.assistant-feedback button {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  padding: 4px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.assistant-feedback button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+/* Phase 9: skills and relationships */
+.real-skill {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.real-pill {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  border: 1px solid currentColor;
+}
+.real-pill-approved {
+  font-weight: 600;
+}
+.real-pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 18rem;
+  overflow: auto;
+  font-size: 0.85rem;
+}
+.real-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+.real-tree,
+.real-tree ul {
+  list-style: none;
+  padding-left: 1rem;
+  border-left: 1px solid var(--line);
+}
+.real-tree > li {
+  margin: 0.75rem 0;
 }

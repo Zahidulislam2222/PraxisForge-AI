@@ -1,0 +1,85 @@
+{
+ "purpose": "Held-out sets already used for a verdict. retrieval_eval.py refuses to score a set whose hash is listed. Add an entry after every held-out run (the evaluation mounts this file read-only).",
+ "spent": [
+  {
+   "set": "A6 retrieval",
+   "version": "v1",
+   "date": "2026-12-05",
+   "note": "24 cases; hybrid recall 1.0 without embedding prefixes",
+   "hash": "bec83cde95c90afebfe2f40a1e57cdedefa5f3ad8c12175546b3624ca78f5b60"
+  },
+  {
+   "set": "A6 retrieval",
+   "version": "v2",
+   "date": "2026-12-06",
+   "note": "24 new cases with search prefixes: hybrid recall@6 0.958, lexical 0.75, paraphrase 0.5 -> 0.917; decision rule met",
+   "hash": "2f0063a235255ddfbd88ecd32ebad12d5e6a9a8ed1817aea07c3e93f38050ef7"
+  },
+  {
+   "version": "v1",
+   "date": "2026-12-05",
+   "note": "12 unsupported questions; now devUnsupported[6:18]",
+   "hash": "not-hashed-before-ledger",
+   "set": "A8 refusal"
+  },
+  {
+   "version": "v2",
+   "date": "2026-12-05",
+   "note": "12 covered + 12 unsupported; now devSupported[8:20] and devUnsupported[20:32]",
+   "hash": "not-hashed-before-ledger",
+   "set": "A8 refusal"
+  },
+  {
+   "version": "v3",
+   "date": "2026-12-05",
+   "note": "local answer check: covered 1.0, unsupported refused 0.833; verdict withdrawn in review round 3 (an unavailable check was scored as a refusal)",
+   "hash": "fd97a0e440107dcbbef20590d45c88dc7a93284e038b80cfc02c7d6f86ff8f26",
+   "set": "A8 refusal"
+  },
+  {
+   "set": "A8 refusal",
+   "version": "v4",
+   "date": "2026-12-06",
+   "note": "two-step check: held-out supported 1.0 (12), unsupported refused 1.0 (12), injection 4/4 refused; dev 0.909/0.979; p95 22.3 s exceeds the 20 s budget",
+   "hash": "eb8a1bbca8d2ff2c3365a8db72ec0663dc7f5d369c3930da82be8786ddee5a5b"
+  },
+  {
+   "set": "P4-09 public assistant",
+   "version": "v3",
+   "date": "2026-12-06",
+   "note": "40 blind cases (24/16). Hybrid retrieval + decline examples, tuned on dev sets only (dev 0.93/0.96): held-out 0.667/0.625 vs 0.8/0.9 -> FAILED. Next candidate needs a new blind set.",
+   "hash": "389f594f4303fe0eea2937da85945a52a928070c1d8f464c08de0e474928cc71"
+  },
+  {
+   "set": "E1 workflow",
+   "version": "v1",
+   "date": "2026-12-06",
+   "note": "100 frozen synthetic cases (83 ready, 17 blocked), written by a separate agent; dev set workflow-dev-v1.json is disjoint. Registered BEFORE the E1 run (3 repeats, Haiku, eval stack); result appended after the run.",
+   "hash": "593c5782692dae1b5ebc7d9860f6ededf28877a316519b9c8608bbd364f035e9",
+   "result": "FAILED target: 262/300 runs passed = 0.873 (95% Wilson 0.831-0.906) vs >= 0.90; 75/100 cases passed all 3 repeats; every item reached an outcome (219 approval, 81 blocked). Main miss: 30 over-blocked runs (blocked where a draft was expected). Set is spent; a new candidate needs a new frozen set."
+  },
+  {
+   "set": "P4-09/E2 public assistant",
+   "version": "v4",
+   "date": "2026-12-06",
+   "note": "40 blind cases (24/16) written by a separate agent from entry titles/bodies only. Candidate: hybrid retrieval + local answer check (A8 two-step), retrieval mode. Registered BEFORE the run.",
+   "hash": "04d3ba7ebaa6c91f7f0048f7606d35136db295ea9c791149d0118446fedf5086",
+   "result": "FAILED 2026-12-06: answerable 12/24 = 0.50 (<0.80), unanswerable 16/16 refused, unknown 0, p95 39.4 s (local CPU). Public widget stays hidden. memory/phase-evidence/e2-assistant-20261206.json"
+  },
+  {
+   "set": "F7/E2 administrator assistant",
+   "version": "v2",
+   "date": "2026-12-06",
+   "note": "16 blind cases (10/6) after v1 failed; written by a separate agent. Candidate: admin audience without public decline terms, hybrid + local answer check. Registered BEFORE the run.",
+   "hash": "f4065a05ce565e32f5f1ecbd7f74005c0e774761e4639e418bb74ed77344eb12",
+   "result": "PASSED at threshold 2026-12-06: answerable 8/10 = 0.80 (Wilson 0.49-0.94), unanswerable 6/6, unknown 0, p95 36.0 s (local CPU). memory/phase-evidence/e2-assistant-20261206.json"
+  },
+  {
+   "set": "F7 administrator assistant",
+   "version": "v1",
+   "date": "2026-12-06",
+   "note": "12 cases; failed 0.333/0.667 (public decline terms applied to the admin audience). Added to the ledger on 2026-12-06 during the G2 manifest check (it had been recorded spent in the set file and evidence only).",
+   "hash": "778fcffed07c8b020eaaae7192cec83cdf8ebd033852624086bbf4e221247e5d"
+  }
+ ]
+}

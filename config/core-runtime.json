@@ -2,7 +2,15 @@
   "hermesRevision": "30463589eb54fa0f48724594cc0e98e6b995729b",
   "archiveSha256": "23ebb3a3d521dc553cf5bb32aa00782dbbfd814272f842518333d499710d298f",
   "pythonImage": "python@sha256:48b13b003dda20b16f9442b8475aa05fe21bf6579a8c881db92ffb4d8fd20f83",
-  "imageTag": "praxisforge-core:20261015-core-04",
-  "deploymentRelease": "20261015-core-05",
-  "dependencyPatch": "PyJWT2.15.1"
+  "imageTag": "praxisforge-core:20261206-core-10",
+  "deploymentRelease": "20261206-core-10",
+  "dependencyPatch": "PyJWT2.15.1+certifi2026.10.18+Pillow13.0.0",
+  "databaseBaseImage": "postgres@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328",
+  "pgvectorPackage": "0.8.7-2.pgdg13+1",
+  "databaseImageTag": "praxisforge-db:pg18.7-pgvector0.8.7",
+  "embeddingModel": "nomic-embed-text",
+  "embeddingModelLayer": "sha256:970aa74c0a90ef7482477cf803618e776e173c007bf957f635f1015bfcfef0e6",
+  "embeddingModelManifestSha256": "8688dbc0926c1dfdc1b8b7489034e1fedb06f6ac66472dd2d7f0ed6d7d23ba29",
+  "simulatorListenHost": "0.0.0.0",
+  "simulatorJournal": "/var/lib/praxis-simulator/journal.jsonl"
 }

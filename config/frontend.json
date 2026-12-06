@@ -46,11 +46,18 @@
     "defaultTask": "PF-1042"
   },
   "external": {
-    "hermes": "https://github.com/NousResearch/hermes-agent"
+    "hermes": "https://github.com/NousResearch/hermes-agent",
+    "repository": "https://github.com/Zahidulislam2222/PraxisForge-AI"
   },
   "core": {
     "apiPrefix": "/api",
-    "pollMilliseconds": 5000
+    "pollMilliseconds": 5000,
+    "expiryTickMilliseconds": 30000,
+    "longFieldChars": 200,
+    "draftAccount": "internal-drafts",
+    "assistant": {
+      "released": false
+    }
   },
   "seo": {
     "noIndexRoutes": ["operations", "workspace"]

@@ -1,0 +1,189 @@
+{
+  "version": 2,
+  "written": "2026-12-06 (v2 cases, written before any v2 run)",
+  "purpose": "Phase 4 criterion A6: lexical-only versus hybrid (lexical + embedding, reciprocal rank fusion) retrieval on the same held-out cases. Thresholds below were declared before the first run and must not be tuned afterwards; a failed threshold is reported as Failed.",
+  "history": {
+    "v1": "Run 2026-12-05 without embedding prefixes: lexical recall@6 0.875, hybrid 1.0, paraphrase 0.75 -> 1.0; decision rule met, production embeddings on. Evidence: memory/phase-evidence/phase4-a6-retrieval-20261205.json.",
+    "v2": "Written 2026-12-06 after review round 4 (finding 6): embeddings now use the nomic search_query/search_document prefixes, which changes every vector, and the v1 cases have been seen. v2 re-measures the decision rule on the shipped configuration with 24 new cases over the same twelve documents. Thresholds unchanged."
+  },
+  "thresholds": {
+    "k": 6,
+    "hybridRecallAtK": 0.85,
+    "hybridNotWorseThanLexical": true,
+    "paraphraseGainToEnableEmbeddings": 0.15,
+    "searchP95MsLocal": 800
+  },
+  "decisionRule": "Production enables embeddings only if hybrid meets hybridRecallAtK, is never worse than lexical overall, and improves paraphrase recall by at least paraphraseGainToEnableEmbeddings. Otherwise production keeps lexical retrieval and the result is recorded.",
+  "documents": [
+    {
+      "title": "Kickoff plan",
+      "content": "The kickoff workshop with Northwind takes place on Thursday at 14:00 in the client's Leeds office. Alex facilitates; Morgan brings the signed statement of work. The agenda covers goals, success measures and the reporting rhythm."
+    },
+    {
+      "title": "Billing policy",
+      "content": "Invoices are issued on the first working day of each month and are payable within thirty days. Late payments over fourteen days pause new work until the balance is cleared. Retainers are billed in advance."
+    },
+    {
+      "title": "Brand guidelines",
+      "content": "Northwind's primary colour is deep teal with a warm sand accent. Headlines use a condensed serif; body copy uses a humanist sans. Logos need clear space equal to the height of the wordmark."
+    },
+    {
+      "title": "Social calendar",
+      "content": "Posts go out on Tuesdays and Fridays at 09:30 local time. Each post needs alt text and a caption under 220 characters. The quarterly campaign theme is community repair cafés."
+    },
+    {
+      "title": "Escalation path",
+      "content": "If a deliverable slips by more than two working days, the account lead emails the client sponsor the same day with a recovery date. Repeated slips go to the agency director for a resourcing review."
+    },
+    {
+      "title": "Data handling",
+      "content": "Client files live in the shared workspace only. Personal data from survey exports is deleted thirty days after the report is accepted. Nothing is copied to personal laptops or chat tools."
+    },
+    {
+      "title": "Website refresh scope",
+      "content": "The refresh covers the home page, three service pages and a new case study template. Copy rewrites are included; photography is out of scope and quoted separately. Launch target is the end of March."
+    },
+    {
+      "title": "Reporting rhythm",
+      "content": "A one-page status note is sent every Monday covering progress, risks and decisions needed. A fuller performance report with channel metrics follows on the fifth working day of each month."
+    },
+    {
+      "title": "Approval rules",
+      "content": "Every external message is drafted, reviewed by an approver and only then recorded. Approvers check facts against the cited sources and reject drafts that promise dates nobody owns."
+    },
+    {
+      "title": "Supplier contacts",
+      "content": "The print supplier needs artwork five working days before the delivery date and accepts PDF/X-4 only. The video editor works Monday to Wednesday and needs raw footage on a shared drive link."
+    },
+    {
+      "title": "Holiday cover",
+      "content": "During August, Priya covers Alex's accounts. Out-of-office replies must name the cover person and their direct email. Client calls are not moved without telling the sponsor first."
+    },
+    {
+      "title": "Meeting notes 12 Nov",
+      "content": "Morgan asked for the newsletter to move from monthly to fortnightly starting in January. Alex agreed to draft two subject line options per issue. The client will confirm the mailing list size next week."
+    }
+  ],
+  "cases": [
+    {
+      "kind": "keyword",
+      "question": "Which city hosts the Northwind kickoff workshop?",
+      "expect": "Kickoff plan"
+    },
+    {
+      "kind": "keyword",
+      "question": "When are retainers billed?",
+      "expect": "Billing policy"
+    },
+    {
+      "kind": "keyword",
+      "question": "Which accent colour goes with the deep teal?",
+      "expect": "Brand guidelines"
+    },
+    {
+      "kind": "keyword",
+      "question": "What is the caption limit for social posts?",
+      "expect": "Social calendar"
+    },
+    {
+      "kind": "keyword",
+      "question": "Who does the account lead email when a deliverable slips?",
+      "expect": "Escalation path"
+    },
+    {
+      "kind": "keyword",
+      "question": "Where must client files live?",
+      "expect": "Data handling"
+    },
+    {
+      "kind": "keyword",
+      "question": "Does the website refresh include a case study template?",
+      "expect": "Website refresh scope"
+    },
+    {
+      "kind": "keyword",
+      "question": "Which channel metrics are in the performance report?",
+      "expect": "Reporting rhythm"
+    },
+    {
+      "kind": "keyword",
+      "question": "Which drafts do approvers reject?",
+      "expect": "Approval rules"
+    },
+    {
+      "kind": "keyword",
+      "question": "Which days does the video editor work?",
+      "expect": "Supplier contacts"
+    },
+    {
+      "kind": "keyword",
+      "question": "What must out-of-office replies name?",
+      "expect": "Holiday cover"
+    },
+    {
+      "kind": "keyword",
+      "question": "Who drafts the newsletter subject line options?",
+      "expect": "Meeting notes 12 Nov"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "Who runs the opening session with the customer?",
+      "expect": "Kickoff plan"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "If a customer is more than two weeks overdue, what stops?",
+      "expect": "Billing policy"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "How much empty space should surround the company mark?",
+      "expect": "Brand guidelines"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "What cause is this season's online campaign built around?",
+      "expect": "Social calendar"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "Who looks into staffing when work keeps running behind?",
+      "expect": "Escalation path"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "May I paste customer material into a messaging app?",
+      "expect": "Data handling"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "By when should the redesigned web pages be public?",
+      "expect": "Website refresh scope"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "What short update goes out at the start of each week?",
+      "expect": "Reporting rhythm"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "Does an outgoing note get checked by someone before it is filed?",
+      "expect": "Approval rules"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "How should camera files reach the person cutting our clips?",
+      "expect": "Supplier contacts"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "Who looks after Alex's customers during the summer break?",
+      "expect": "Holiday cover"
+    },
+    {
+      "kind": "paraphrase",
+      "question": "What does the customer still need to tell us about subscribers?",
+      "expect": "Meeting notes 12 Nov"
+    }
+  ]
+}

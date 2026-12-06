@@ -23,7 +23,24 @@ export default defineConfig([
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
   jsxA11y.flatConfigs.recommended,
+  // Scrollable text must be reachable by keyboard (axe scrollable-region-focusable): a labelled
+  // role="region" may take tabIndex. The plugin's default allows only tabpanel.
+  {
+    rules: {
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        {
+          tags: [],
+          roles: ["tabpanel", "region"],
+          allowExpressionValues: true,
+        },
+      ],
+    },
+  },
   // Private Windows browser drivers use the CommonJS file protocol.
-  { files: ["**/*.cjs"], rules: { "@typescript-eslint/no-require-imports": "off" } },
+  {
+    files: ["**/*.cjs"],
+    rules: { "@typescript-eslint/no-require-imports": "off" },
+  },
   { languageOptions: { globals: { ...globals.browser, ...globals.node } } },
 ]);

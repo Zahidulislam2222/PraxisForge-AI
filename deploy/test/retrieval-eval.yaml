@@ -1,0 +1,33 @@
+# Phase 4 A6/A8 retrieval and answer-check evaluation: adds the pinned local model service (production digest) on the
+# internal test network and runs backend/evals/retrieval_eval.py instead of pytest. No hosted calls.
+# The model volume is prepared once with network access (see backend/evals/README.md):
+#   docker compose -f deploy/test/compose.yaml -f deploy/test/retrieval-eval.yaml run --rm tests
+services:
+  model:
+    image: ollama/ollama@sha256:adca95a12c2b386a8f9a995e7fa0600e187e3323b5e5522f5a6c3b1ec73eff99
+    environment:
+      OLLAMA_HOST: 0.0.0.0:11434
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_MAX_LOADED_MODELS: "2"
+    volumes:
+      - praxis-ret-eval-models:/root/.ollama
+    networks: [test]
+
+  tests:
+    depends_on:
+      model:
+        condition: service_started
+    environment:
+      PRAXIS_EMBEDDING_PROVIDER: ollama
+      PRAXIS_MODEL_URL: http://model:11434/v1
+      PRAXIS_EMBEDDING_MODEL: nomic-embed-text
+      # The production chat model (release environment) for the local answer check.
+      PRAXIS_MODEL_ID: qwen3:4b-instruct-2507-q4_K_M
+      PRAXIS_KNOWLEDGE_ANSWER_CHECK: local
+    volumes:
+      - ../../backend/evals:/app/evals:ro
+    command: ["python", "/app/evals/retrieval_eval.py"]
+
+volumes:
+  praxis-ret-eval-models:
+    external: true

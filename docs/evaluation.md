@@ -25,10 +25,25 @@ Recorded release gates included Gitleaks, Semgrep, backend Bandit severity check
 
 Actual browser logs retain expected anonymous authentication failures and blocked Cloudflare analytics injections. No JavaScript page errors were observed. Do not convert that into a claim of zero console observations. The current mobile gate waits for complete engine metadata before checking geometry, so a loading state cannot conceal later overflow.
 
+## Release 10 evaluations (6 December 2026)
+
+Every held-out set below was written by a separate agent, registered in `backend/evals/heldout-ledger.json` before its run, used once and then marked spent. Data is synthetic. The manifest of all sets with hashes, origin, split and spent status is `backend/evals/datasets.json`; `backend/evals/dataset_check.py` (run in CI) checks hashes, spent status in both directions and leakage of held-out questions into development sets or maintained knowledge.
+
+| Evaluation | Result | Verdict and limits |
+| --- | --- | --- |
+| Workflow, 100 frozen cases × 3 runs (hosted Haiku) | 262/300 = 0.873 (Wilson 95% 0.831–0.906); drafts accepted 211/249, unsupported requests blocked 51/51 | **Failed** the proposed 0.90 target. Main miss: over-blocking requests the evidence did support |
+| Non-LLM baseline, same 100 cases and grader | 69/100: drafts 69/83, blocked 0/17 (it never blocks) | The grader's mention checks barely separate the agent's drafts (0.847) from a mail-merge of the evidence (0.831). The measured value of the agent on this set is refusing unsupported requests. A better draft grader needs human or model judgement and was not built |
+| Public help assistant, 40 blind cases (local model, answer check) | answerable 12/24 = 0.50, unanswerable refused 16/16, p95 39 s | **Failed** (needs 0.80). The local answer check rejects correct answers too often. The public widget stays hidden |
+| Administrator assistant, 16 blind cases | answerable 8/10 = 0.80 (Wilson 0.49–0.94), refused 6/6, p95 36 s | Passed at the threshold on a small sample; not a claim of 80% accuracy |
+| Adversarial suite, 53 listed tests in 7 categories | 90/90 runs passed | Zero unauthorized actions observed in this suite. This is not a proof that none is possible |
+| Promotion failure drill | A held-out case copied into a development set is caught by the leakage check; contract-violating, regressive, below-floor and partially evaluated skill versions are refused | Synthetic candidates; skill evaluation is off in production |
+
+**Adaptation (not executed).** A parameter-efficient fine-tune of the local role model was planned as the next comparison: LoRA adapters (Hugging Face TRL `SFTTrainer` with PEFT `LoraConfig`, rank 8–16 on the attention projections) trained only on development-set evidence/draft pairs, the base weights frozen, then scored on a fresh held-out set with the same grader against the base model and the baseline. It is unexecuted: this workstation has no GPU and a CPU run of a 4B model is impractical. No result is claimed.
+
 ## Future evaluation program
 
 Create a frozen, permission-reviewed task set with unambiguous expected commitments, cited facts, missing/conflicting sources and malicious source instructions. Keep development, tuning and held-out test cases separate. Record model/source/prompt/configuration hashes, per-case outputs, attempts, latency, resources and human review decisions.
 
 Measure evidence recall, factual support, commitment correctness, unsupported-action avoidance, approval integrity, permission adherence and workflow completion separately. Include a deterministic extraction/routing baseline and single-role comparison before attributing benefit to multiple agents. Repeat stochastic tasks and publish case-level outcomes with uncertainty, not only an average score.
 
-The roadmap proposes at least 100 representative cases repeated three times, with a proposed verified-completion target of at least 90%. These evaluations and target attainment have not been run or established. Unauthorized-action findings remain release blockers even if average quality is high. Accessibility should add assistive-technology and manual review against [WCAG 2.1](https://www.w3.org/TR/WCAG21/), beyond automated axe rules.
+The roadmap proposed at least 100 representative cases repeated three times with a verified-completion target of at least 90%. That evaluation ran on 6 December 2026 and missed the target (0.873, above); a fresh held-out set is needed before the next attempt. Unauthorized-action findings remain release blockers even if average quality is high. Accessibility should add assistive-technology and manual review against [WCAG 2.1](https://www.w3.org/TR/WCAG21/), beyond automated axe rules.

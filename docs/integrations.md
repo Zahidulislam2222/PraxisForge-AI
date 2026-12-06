@@ -1,20 +1,22 @@
 # Integration status
 
-Capabilities are explicit. A dependency's upstream features do not automatically become product features. The authenticated capabilities endpoint reports the current boundary; the table below describes the release verified on 15 October 2026.
+Capabilities are explicit. A dependency's upstream features do not automatically become product features. The authenticated capabilities endpoint lists the connector kinds the code knows. The Connections tab shows whether connectors are switched on (`PRAXIS_CONNECTORS_ENABLED`: on in production, off in the [lab](lab.md)). The table describes release 10, verified on 6 December 2026.
 
-| Capability                 | Current behavior                                                              | Further work                                                                                                 |
-| -------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| Hermes Agent               | Pinned `AIAgent` surface; three isolated roles and strict artifact validation | Controlled skills, broader execution and evaluation-driven promotion                                         |
-| Local inference            | Ollama-backed explicit model selection; private runtime and no paid fallback  | Measured accelerator scheduling, wider model comparisons and admission controls                              |
-| Knowledge                  | Workspace text sources, versions, hashes, bounded selected context            | File extraction, OCR, embeddings, hybrid retrieval and deletion propagation                                  |
-| Internal actions           | Exact human approval, atomic draft/commitments/receipt/episode                | External executor with independent capability policy                                                         |
-| Email                      | Draft content and recipient are reviewable; no delivery                       | Account-scoped OAuth, minimal scopes, approval, idempotency/reconciliation and provider receipt verification |
-| CRM                        | No connection or remote update                                                | Mapping, scoped credentials, field-level diffs, safe retries and verified outcomes                           |
-| Drive and office documents | No remote file synchronization or document editing                            | Separate API capabilities for each supported resource and operation                                          |
-| Chat/messaging             | No pairing, webhook ingestion or sending                                      | Verified identity, replay protection and operation-specific authorization                                    |
-| Identity                   | Owner bootstrap, opaque sessions, workspace membership                        | OIDC, MFA, invitations, granular administration and stronger tenant isolation                                |
-| Scheduling                 | Durable manually submitted tasks                                              | Timezone/DST rules, occurrence keys, missed-run policy and fairness                                          |
-| Clouds                     | Existing self-hosted installation                                             | Independently cost-checked portability/validation profiles; no assumed ongoing free eligibility              |
+| Capability | Current behavior | Further work |
+| --- | --- | --- |
+| Hermes Agent | Pinned agent runtime; three isolated roles, tools and egress disabled, strict artifact validation; versioned role prompts with an evaluation gate | Broader execution only behind the same approval boundary |
+| Local inference | Ollama with a pinned quantized model and thread count; private runtime and no paid fallback | Accelerator scheduling, wider model comparisons |
+| Knowledge | Versioned text sources with role restrictions, hybrid lexical + pgvector search, citations, deletion records re-applied after restores | File extraction and OCR |
+| Internal actions | Exact human approval, atomic draft/commitments/receipt/episode | — |
+| Email (Gmail) | `gmail.readonly` + `gmail.compose`. Reads only messages with the configured test subject; sends `send_email` only after digest approval, to configured owner-controlled recipients | Wider recipients only with a new policy version and review |
+| Drive | `drive.file`: reads and uploads only files this application created (`upload_file`) | Docs/Sheets/Slides editing is not offered |
+| Messaging (Telegram) | Pairing by one-time code; owner alerts (`notify`) to paired chats; unpair by the person who paired it or an owner | Webhook ingestion is not offered |
+| CRM | Self-hosted simulator (`simulator-crm`) for tests only | A real CRM needs the admission contract below |
+| Identity | Owner bootstrap, invitations, four workspace roles, TOTP two-step sign-in with recovery codes, row-level security | OIDC/passkeys, self-service authenticator reset |
+| Scheduling | Recurring work with time zone and daylight-saving rules, occurrence keys, missed-run policy, workspace quotas and fair claiming | — |
+| Clouds | Self-hosted installation; small free-tier receipt validators on AWS Lambda and Google Cloud Run; documentation site on Azure Static Web Apps | No assumed ongoing free eligibility |
+
+**Who connects.** An owner or approver with two-step sign-in starts a Gmail or Drive connection. Google consent happens in the person's own browser, and the callback is bound to a one-time cookie set when they started. Only the person who connected an account, or an owner, may disconnect it. Provider secrets live only in the executor's environment. The API and worker never hold them.
 
 ## Connector admission contract
 

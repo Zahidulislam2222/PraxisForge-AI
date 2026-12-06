@@ -1,1 +1,20 @@
-{"package":"PyJWT[crypto]","from":"2.13.0","to":"2.15.1","reason":"Pinned upstream release has known advisories; candidate2.15.1 passed the vulnerability audit."}
+[
+  {
+    "package": "PyJWT[crypto]",
+    "from": "2.13.0",
+    "to": "2.15.1",
+    "reason": "Pinned upstream release has known advisories; candidate 2.15.1 passed the vulnerability audit (2026-10-15)."
+  },
+  {
+    "package": "certifi",
+    "from": "2026.5.20",
+    "to": "2026.10.18",
+    "reason": "PYSEC-2026-4320 fixed in 2026.10.18 (audit 2026-12-05)."
+  },
+  {
+    "package": "Pillow",
+    "from": "12.3.0",
+    "to": "13.0.0",
+    "reason": "42 advisories fixed in 13.0.0 (audit 2026-12-05). browser-harness, the only other Pillow pin, is removed from the lock because browser tools are disabled; re-add a compatible version before any browser adapter is enabled."
+  }
+]

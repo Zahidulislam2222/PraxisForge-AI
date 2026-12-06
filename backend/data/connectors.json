@@ -1,0 +1,93 @@
+{
+  "version": "2026-12-06c",
+  "note": "Phase 6 connector capability matrix (memory/phase6-acceptance.md C1). Public facts only: scopes, operations and limits. Accounts, tokens and recipients live in private configuration.",
+  "connectors": {
+    "gmail": {
+      "label": "Gmail",
+      "provider": "google",
+      "scopes": [
+        "https://www.googleapis.com/auth/gmail.readonly",
+        "https://www.googleapis.com/auth/gmail.compose"
+      ],
+      "read": [
+        "messages matching the configured test subject only"
+      ],
+      "write": [
+        "send_email"
+      ],
+      "cursor": "latest stored message time (minus one hour), else the last seven days",
+      "reconciliation": "search sent mail for the action's Message-ID, then by subject and the action header, and read the digest header back; a person settles what search cannot",
+      "limits": [
+        "Google Testing mode: only listed test users can connect (restricted-scope verification not done)",
+        "Reads only messages whose subject contains the configured test marker",
+        "Sends only to owner-controlled recipients on the private allowlist"
+      ]
+    },
+    "drive": {
+      "label": "Google Drive",
+      "provider": "google",
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "read": [
+        "files this application created"
+      ],
+      "write": [
+        "upload_file"
+      ],
+      "cursor": "none (files are addressed by id)",
+      "reconciliation": "list files by the action's appProperties key; verification reads the content back",
+      "limits": [
+        "drive.file: cannot see files the application did not create",
+        "Does not edit Google Docs, Sheets or Slides"
+      ]
+    },
+    "telegram": {
+      "label": "Telegram",
+      "provider": "telegram",
+      "scopes": [],
+      "read": [
+        "pairing messages sent to the bot"
+      ],
+      "write": [
+        "notify"
+      ],
+      "cursor": "update id",
+      "reconciliation": "notifications are best effort; duplicates suppressed by update id",
+      "limits": [
+        "Pairing links a chat to a person for notifications only; it never grants approval"
+      ]
+    },
+    "simulator-crm": {
+      "label": "CRM (self-hosted test fixture)",
+      "provider": "simulator",
+      "scopes": [],
+      "read": [
+        "records"
+      ],
+      "write": [
+        "update_crm_record"
+      ],
+      "cursor": "none",
+      "reconciliation": "status by idempotency key; verified by reading the record back",
+      "verify": "record",
+      "limits": [
+        "Test fixture: no real customer records"
+      ]
+    },
+    "simulator-mail": {
+      "label": "Test mail provider (simulator)",
+      "provider": "simulator",
+      "scopes": [],
+      "read": [],
+      "write": [
+        "send_message"
+      ],
+      "cursor": "none",
+      "reconciliation": "status by idempotency key",
+      "limits": [
+        "Delivers nothing: records effects only"
+      ]
+    }
+  }
+}

@@ -6,6 +6,8 @@
 /backend/.venv/
 /backend/runtime/
 /tests/manual/
+/study/
+/TASKS.md
 /.venv-security/
 /.tools/
 /out/
@@ -58,3 +60,10 @@ Thumbs.db
 # Frozen private instance examples retained for deployed-image provenance
 /backend/.env.example
 /DEFECT-LOG.md
+# Private service environment files (database and migration credentials)
+deploy/core/*.env
+deploy/*/*.env
+
+# Terraform provider cache (state lives in ignored memory/aws-state/)
+.terraform/
+*.tfplan

@@ -15,6 +15,10 @@ The verified release implements a bounded subset across several phases: public f
 | 9. Controlled advanced execution     | General browser/shell tools disabled                                                                  | Reviewed versioned skills, sandboxed code/browser/multimodal adapters and permission-aware graph work; reject regressions and prove isolation/rollback before activation |
 | 10. Engineering lab and handover     | Pinned provenance and operating documentation                                                         | Isolated experiments without production credentials, licensed datasets/splits, reproducible baselines and new-operator rebuild/restore/reconciliation drill              |
 
+## Cross-phase additions (5 December 2026)
+
+A standards review added work that runs through every phase. Phase 1 progress as of 5 December 2026: versioned migrations with a data-only runtime role, request correlation and structured logs, a fresh dependency audit, a live comparison, an inference spend cap, and a help assistant that is implemented and measured but not yet released, because neither the documentation-only mode nor the hosted model mode met its declared evaluation thresholds. A project AI assistant gets its own lane: a written requirement and an inference measurement in phase 1, a first public help assistant in phase 3, workspace-grounded answers in phase 4, proposals only through exact approval in phase 5, and a held-out evaluation gate in phase 8. Phase 1 also gains a baseline: versioned migrations run by a separate role, request correlation, a fresh dependency audit and a fresh live comparison. Proposed service objectives and workload tiers are stated in the [build plan](../BUILD-PLAN.md); none is an achieved result.
+
 ## Delivery discipline
 
 For every phase, define source-of-truth configuration, typed contracts, explicit permissions, adverse cases and acceptance before implementation. Build and verify locally before deployment. Freeze hashes and actual runtime identity, preserve incompatible/failed candidates privately, and close the phase only when its required behavior and review pass.

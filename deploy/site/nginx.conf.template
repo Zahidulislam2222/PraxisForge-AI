@@ -5,7 +5,9 @@ events { worker_connections 256; }
 http {
   include /etc/nginx/mime.types;
   default_type application/octet-stream;
-  access_log /dev/stdout;
+  # Path only (no query string) plus the correlation ID shared with API logs.
+  log_format correlated '$remote_addr [$time_iso8601] "$request_method $uri" $status $body_bytes_sent $request_time rid=$request_id';
+  access_log /dev/stdout correlated;
   server_tokens off;
   sendfile on;
   gzip on;
@@ -23,6 +25,10 @@ http {
   }
   limit_req_zone $login_budget_key zone=login_budget:1m rate=__EDGE_LOGIN_PER_MINUTE__r/m;
   limit_req_status 429;
+  # Docker's embedded DNS, re-asked at request time: the site starts and serves static pages even
+  # while the API name does not resolve (the API then answers 502), and follows a recreated API.
+  resolver 127.0.0.11 valid=10s ipv6=off;
+  resolver_timeout 5s;
   server {
     listen __CONTAINER_PORT__;
     root /usr/share/nginx/html;
@@ -31,9 +37,13 @@ http {
     client_max_body_size __MAX_HTTP_BODY_BYTES__;
     location __API_PREFIX__/ {
       limit_req zone=login_budget burst=__EDGE_LOGIN_BURST__ nodelay;
-      proxy_pass http://__API_HOST__:__API_PORT__;
+      # A variable upstream is resolved per request (see resolver above); without a URI part the
+      # original request URI is passed unchanged, as before.
+      set $praxis_api http://__API_HOST__:__API_PORT__;
+      proxy_pass $praxis_api;
       proxy_set_header Host $host;
       proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Request-ID $request_id;
       proxy_read_timeout __HTTP_TIMEOUT_SECONDS__s;
       proxy_send_timeout __HTTP_TIMEOUT_SECONDS__s;
     }

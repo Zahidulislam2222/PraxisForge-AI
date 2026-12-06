@@ -1,0 +1,19 @@
+{
+  "note": "The single owner of the GCP validator's targets, names and limits (Rule 12). No secrets or account identifiers here: the project ID is supplied at deploy time from the private recovery store. Free tier only: min instances 0, max 1, CPU only during requests, private (identity token required).",
+  "project": "<portfolio hub project ID; private recovery store>",
+  "region": "us-central1",
+  "service": "praxisforge-receipt-validator",
+  "repository": "praxisforge-validator",
+  "image": "receipt-validator",
+  "labels": { "hub": "portfolio-hub", "project": "praxisforge" },
+  "pythonImage": "python:3.13-slim",
+  "bindHost": "0.0.0.0",
+  "port": 8080,
+  "memory": "128Mi",
+  "cpu": "1",
+  "concurrency": 1,
+  "minInstances": 0,
+  "maxInstances": 1,
+  "timeoutSeconds": 5,
+  "maxEventBytes": 65536
+}

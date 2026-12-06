@@ -1,0 +1,44 @@
+# Throwaway rehearsal database for an engine change (release 08: PostgreSQL 18.7 + pgvector).
+# Same image, user and limits as the live db service, but its own Compose project, its own
+# internal network and data in tmpfs: removing the project (down -v) removes every copy of the
+# restored data. Never shares a volume or network with the live core.
+services:
+  db:
+    image: ${PRAXIS_DB_IMAGE:?Set verified database image}
+    pull_policy: never
+    user: postgres
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512m
+    cpus: 0.5
+    pids_limit: 128
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Set database bootstrap user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database bootstrap password}
+      POSTGRES_DB: ${POSTGRES_DB:?Set database name}
+      APP_DB_USER: ${APP_DB_USER:?Set application database user}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set application database password}
+      EXECUTOR_DB_USER: ${EXECUTOR_DB_USER:?Set executor database user}
+      EXECUTOR_DB_PASSWORD: ${EXECUTOR_DB_PASSWORD:?Set executor database password}
+    volumes:
+      - ./init-database.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
+    tmpfs:
+      - /var/lib/postgresql:rw,nosuid,size=1g,mode=1777
+      - /tmp:rw,noexec,nosuid,size=32m,mode=1777
+      - /var/run/postgresql:rw,noexec,nosuid,size=16m,mode=1777
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+    networks: [rehearsal]
+
+networks:
+  rehearsal:
+    internal: true
+    # A fixed subnet: on the shared server every Docker default address pool is already in use
+    # (found 2026-12-06), so a network without one cannot be created.
+    ipam:
+      config:
+        [{ subnet: "${PRAXIS_REHEARSAL_SUBNET:?Set verified rehearsal subnet}" }]

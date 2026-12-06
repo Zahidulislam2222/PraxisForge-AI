@@ -1,0 +1,65 @@
+{
+  "updated": "2026-12-06",
+  "phases": [
+    {
+      "phase": 1,
+      "name": "Foundation and standards baseline",
+      "state": "Live",
+      "evidence": "Versioned migrations, split runtime/migration roles, request correlation IDs, spend cap, dependency audits; live releases verified by file parity"
+    },
+    {
+      "phase": 2,
+      "name": "Identity and workspace boundaries",
+      "state": "Live",
+      "evidence": "Invitations, four workspace roles, row-level security per workspace, TOTP two-step sign-in with recovery codes, session revocation"
+    },
+    {
+      "phase": 3,
+      "name": "Durable execution and first assistant",
+      "state": "Live",
+      "evidence": "Durable batches with dependencies, failure taxonomy, retries with backoff, dead letters; lease recovery re-proven in the 6 December failure drill"
+    },
+    {
+      "phase": 4,
+      "name": "Knowledge and memory",
+      "state": "Live",
+      "evidence": "Permission-filtered hybrid search (pgvector), citations, corrected and expiring memory, deletion records re-applied after restores"
+    },
+    {
+      "phase": 5,
+      "name": "Approvals and safe actions",
+      "state": "Live",
+      "evidence": "Immutable action manifests approved by digest, database-owned state machine, separate executor that never resends"
+    },
+    {
+      "phase": 6,
+      "name": "Agency connectors",
+      "state": "Live",
+      "evidence": "Gmail, Drive and Telegram connectors behind the executor with owner-controlled boundaries; tested with fake providers and owner test accounts"
+    },
+    {
+      "phase": 7,
+      "name": "Scheduling and visibility",
+      "state": "Live",
+      "evidence": "Schedules, quotas, fair claiming, alerts, health view, metrics, assistant feedback. Load test (lab, 500 users): 0 errors at about 30 requests/s, saturated in one API process. A live Telegram alert to the owner is pending the owner's pairing"
+    },
+    {
+      "phase": 8,
+      "name": "Evaluation and recovery",
+      "state": "Done with open items",
+      "evidence": "Workflow evaluation 0.873 (missed the 0.90 target); public assistant failed (widget hidden); adversarial suite 90/90; restore and failure drills passed; export and retention purge. Open: a security update of the web server image and the core image, scheduled backups"
+    },
+    {
+      "phase": 9,
+      "name": "Controlled advanced execution",
+      "state": "Live",
+      "evidence": "Versioned role prompts with an evaluation gate, promotion lock and rollback; promotion is off in production until an evaluation set is configured"
+    },
+    {
+      "phase": 10,
+      "name": "Lab and handover",
+      "state": "Done except the final archive",
+      "evidence": "Isolated lab, dataset manifest with leakage checks, non-model baseline (0.69 vs 0.873), promotion failure drill, lifecycle drill, assistant operations runbook, case study, handover drill by a second person; the signed evidence manifest is made at the final commit"
+    }
+  ]
+}

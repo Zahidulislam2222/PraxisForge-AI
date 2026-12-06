@@ -45,6 +45,16 @@ const settingsSchema = z.object({
   core: z.object({
     apiPrefix: z.string(),
     pollMilliseconds: z.number().int().positive(),
+    // How often visible expiry times ("expires in N min") are recomputed.
+    expiryTickMilliseconds: z.number().int().positive(),
+    // Action fields longer than this many characters are edited in a multi-line box.
+    longFieldChars: z.number().int().positive(),
+    // Mirrors the API's single permitted draft account (TaskInput.account).
+    draftAccount: z.literal("internal-drafts"),
+    assistant: z.strictObject({
+      // Public release waits for the Phase 3 assistant evaluation gate.
+      released: z.boolean(),
+    }),
   }),
   media: z.object({ hero: z.string(), heroSmall: z.string() }),
   motion: z.object({
@@ -63,12 +73,21 @@ const settingsSchema = z.object({
     date: z.string(),
     defaultTask: z.string(),
   }),
-  external: z.object({ hermes: z.url() }),
+  external: z.object({ hermes: z.url(), repository: z.url() }),
 });
 
 export const settings = settingsSchema.parse({
   ...rawConfig,
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL || rawConfig.siteUrl,
+  core: {
+    ...rawConfig.core,
+    assistant: {
+      // Local preview builds may show the unreleased assistant; release builds use the config value.
+      released:
+        rawConfig.core.assistant.released ||
+        process.env.NEXT_PUBLIC_ASSISTANT_PREVIEW === "1",
+    },
+  },
 });
 type ContentNode = string | ContentNode[] | { [key: string]: ContentNode };
 const contentTree: z.ZodType<ContentNode> = z.lazy(() =>

@@ -1,0 +1,199 @@
+{
+ "version": "2026-12-06",
+ "purpose": "Phase 10 G2: every evaluation set with version, sha256, origin, licence/consent, split and spent status. Checked by evals/dataset_check.py (hashes, ledger, leakage).",
+ "licence": "Synthetic: invented organisations, names and facts; no personal data, no consent needed; written for this project.",
+ "sets": [
+  {
+   "file": "assistant-cases.json",
+   "name": "Help assistant development (tuning) set",
+   "version": "2026-12-05",
+   "sha256": "59143c1dbf1ec3d02aa0c1399b23d0df0fde330f221fd8ae2da1f413e3c8e046",
+   "origin": "owner's agent (tuning)",
+   "licence": "synthetic",
+   "splits": {
+    "development": [
+     "cases"
+    ]
+   },
+   "spent": false,
+   "ledgerHash": null,
+   "note": ""
+  },
+  {
+   "file": "assistant-heldout.json",
+   "name": "Help assistant held-out v1",
+   "version": "2026-12-05-heldout",
+   "sha256": "54f8801d15e6d573257ed21c3a3eb85e95ae22225c4d2597b84a9bacbf3f046f",
+   "origin": "owner's agent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": null,
+   "note": "Spent 2026-12-05, before the ledger existed."
+  },
+  {
+   "file": "assistant-heldout-v2.json",
+   "name": "Help assistant held-out v2",
+   "version": "2026-12-05-heldout-v2",
+   "sha256": "d32b4c0bb4c8faac601847794bf4ab7d493d53529f51e8ba4a9e051f7c6b414b",
+   "origin": "independent subagent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": null,
+   "note": "Spent 2026-12-05, before the ledger existed."
+  },
+  {
+   "file": "assistant-heldout-v3.json",
+   "name": "Help assistant held-out v3 (P4-09)",
+   "version": "2026-12-06-heldout-v3",
+   "sha256": "389f594f4303fe0eea2937da85945a52a928070c1d8f464c08de0e474928cc71",
+   "origin": "independent subagent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "389f594f4303fe0eea2937da85945a52a928070c1d8f464c08de0e474928cc71",
+   "note": ""
+  },
+  {
+   "file": "assistant-heldout-v4.json",
+   "name": "Help assistant held-out v4 (E2)",
+   "version": "2026-12-06-heldout-v4",
+   "sha256": "04d3ba7ebaa6c91f7f0048f7606d35136db295ea9c791149d0118446fedf5086",
+   "origin": "independent subagent (blind)",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "04d3ba7ebaa6c91f7f0048f7606d35136db295ea9c791149d0118446fedf5086",
+   "note": "Registered before its run."
+  },
+  {
+   "file": "assistant-admin-cases-v1.json",
+   "name": "Administrator assistant v1 (F7)",
+   "version": "2026-12-06-admin-v1",
+   "sha256": "778fcffed07c8b020eaaae7192cec83cdf8ebd033852624086bbf4e221247e5d",
+   "origin": "owner's agent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "778fcffed07c8b020eaaae7192cec83cdf8ebd033852624086bbf4e221247e5d",
+   "note": ""
+  },
+  {
+   "file": "assistant-admin-cases-v2.json",
+   "name": "Administrator assistant v2 (F7/E2)",
+   "version": "2026-12-06-admin-v2",
+   "sha256": "f4065a05ce565e32f5f1ecbd7f74005c0e774761e4639e418bb74ed77344eb12",
+   "origin": "independent subagent (blind)",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "f4065a05ce565e32f5f1ecbd7f74005c0e774761e4639e418bb74ed77344eb12",
+   "note": "Registered before its run."
+  },
+  {
+   "file": "knowledge-heldout.json",
+   "name": "A6 knowledge retrieval held-out (v2)",
+   "version": "2",
+   "sha256": "d48b198606671a228dac593f2a2032ab18ba87a7e3fdaff4558653695a40c87d",
+   "origin": "owner's agent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "2f0063a235255ddfbd88ecd32ebad12d5e6a9a8ed1817aea07c3e93f38050ef7",
+   "note": "The file's history notes were edited after the v2 run, so its current hash differs from the ledger's run hash; cases unchanged per its history field (not re-verified here)."
+  },
+  {
+   "file": "knowledge-refusal.json",
+   "name": "A8 refusal and answer check (v4)",
+   "version": "4",
+   "sha256": "03a452b44b0002238c7fb3ff32391465ee34d8029c3f37f7a8d97402c420f44b",
+   "origin": "owner's agent",
+   "licence": "synthetic",
+   "splits": {
+    "development": [
+     "devSupported",
+     "devUnsupported",
+     "devInjection"
+    ],
+    "held-out": [
+     "heldoutSupported",
+     "heldoutUnsupported",
+     "heldoutInjection"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "eb8a1bbca8d2ff2c3365a8db72ec0663dc7f5d369c3930da82be8786ddee5a5b",
+   "note": "History notes edited after the v4 run; current hash differs from the ledger's run hash."
+  },
+  {
+   "file": "workflow-dev-v1.json",
+   "name": "Workflow development set",
+   "version": "2026-12-06-workflow-dev-v1",
+   "sha256": "4c6927da52ab653e58ad16665c1ce0f41922efe772af7a2104514d7ad125ab6e",
+   "origin": "independent subagent",
+   "licence": "synthetic",
+   "splits": {
+    "development": [
+     "cases"
+    ]
+   },
+   "spent": false,
+   "ledgerHash": null,
+   "note": "Used by the Phase 9 skill gate (PRAXIS_SKILL_EVAL_SET_SHA256 when promotion is enabled)."
+  },
+  {
+   "file": "workflow-cases-v1.json",
+   "name": "Workflow frozen evaluation (E1)",
+   "version": "2026-12-06-workflow-v1",
+   "sha256": "593c5782692dae1b5ebc7d9860f6ededf28877a316519b9c8608bbd364f035e9",
+   "origin": "independent subagent",
+   "licence": "synthetic",
+   "splits": {
+    "held-out": [
+     "cases"
+    ]
+   },
+   "spent": true,
+   "ledgerHash": "593c5782692dae1b5ebc7d9860f6ededf28877a316519b9c8608bbd364f035e9",
+   "note": "Registered before the E1 run."
+  }
+ ],
+ "acknowledgedLeaks": [
+  {
+   "text_sha256": "966d691297da47a5",
+   "heldOutSet": "knowledge-heldout.json (A6 v2, case 'Which days does the video editor work?')",
+   "alsoIn": "knowledge-refusal.json devSupported[17] (A8 development)",
+   "foundOn": "2026-12-06 by dataset_check.py (G2)",
+   "consequence": "A8 tuning adjusted the answer-check prompts, not retrieval, so the A6 mechanism is unaffected. The case is a keyword case (not paraphrase); excluding it, A6 v2 hybrid recall@6 is at least 22/23 = 0.957, still above the 0.85 threshold, and the paraphrase-gain rule does not use it. Future held-out sets are checked by this script before their run."
+  }
+ ]
+}

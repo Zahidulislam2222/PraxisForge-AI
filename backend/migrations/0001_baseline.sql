@@ -1,5 +1,4 @@
-CREATE TABLE IF NOT EXISTS schema_versions(version integer PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now());
-INSERT INTO schema_versions(version) VALUES(1) ON CONFLICT DO NOTHING;
+-- Baseline: the schema deployed as version 1 on 2026-10-15. Idempotent so it can adopt existing databases.
 CREATE TABLE IF NOT EXISTS users(id uuid PRIMARY KEY, email text UNIQUE NOT NULL, password_hash text NOT NULL);
 CREATE TABLE IF NOT EXISTS workspaces(id uuid PRIMARY KEY, name text NOT NULL, created_at timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS members(user_id uuid REFERENCES users(id), workspace_id uuid REFERENCES workspaces(id), role text NOT NULL CHECK(role IN ('owner','member')), PRIMARY KEY(user_id,workspace_id));

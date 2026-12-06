@@ -16,6 +16,8 @@ services:
       POSTGRES_DB: ${POSTGRES_DB:?Set database name}
       APP_DB_USER: ${APP_DB_USER:?Set application database user}
       APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set application database password}
+      EXECUTOR_DB_USER: ${EXECUTOR_DB_USER:?Set executor database user}
+      EXECUTOR_DB_PASSWORD: ${EXECUTOR_DB_PASSWORD:?Set executor database password}
     volumes:
       - database:/var/lib/postgresql
       - ./init-database.sh:/docker-entrypoint-initdb.d/10-app.sh:ro
@@ -37,6 +39,7 @@ services:
       OLLAMA_NUM_PARALLEL: ${OLLAMA_NUM_PARALLEL:?Set model concurrency}
       OLLAMA_MAX_LOADED_MODELS: ${OLLAMA_MAX_LOADED_MODELS:?Set model count}
       OLLAMA_KEEP_ALIVE: ${OLLAMA_KEEP_ALIVE:?Set idle unload policy}
+      OLLAMA_CONTEXT_LENGTH: ${OLLAMA_CONTEXT_LENGTH:?Set model context window}
       OLLAMA_NO_CLOUD: "1"
     volumes: ["models:/root/.ollama"]
     cap_drop: [ALL]
@@ -50,6 +53,25 @@ services:
       interval: 30s
       timeout: 10s
       retries: 5
+  migrate:
+    # One-shot schema job. Only this service receives the migration identity;
+    # the API and worker connect as a data-only runtime role.
+    image: ${PRAXIS_CORE_IMAGE:?Set locally built core image}
+    pull_policy: never
+    env_file: migration.env
+    command: ["python", "-m", "praxis.migrate"]
+    restart: "no"
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 32
+    mem_limit: 256m
+    cpus: 0.5
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001"]
+    networks: [private]
+    depends_on:
+      db: { condition: service_healthy }
   api:
     image: ${PRAXIS_CORE_IMAGE:?Set locally built core image}
     pull_policy: never
@@ -63,9 +85,12 @@ services:
     mem_limit: 512m
     cpus: 0.75
     tmpfs: ["/tmp:rw,noexec,nosuid,size=64m,uid=10001,gid=10001"]
-    networks: [edge,private]
+    # Phase 6 (C12): the API has no route out. It is reached only on the internal gateway network,
+    # which the website containers also join; the published ports stay on edge.
+    networks: [gateway, private]
     depends_on:
-      db: {condition: service_healthy}
+      db: { condition: service_healthy }
+      migrate: { condition: service_completed_successfully }
     healthcheck:
       test: ["CMD", "python", "-m", "praxis.health"]
       interval: 20s
@@ -87,14 +112,70 @@ services:
     tmpfs: ["/tmp:rw,noexec,nosuid,size=128m,uid=10001,gid=10001"]
     networks: [private]
     depends_on:
-      api: {condition: service_healthy}
-      model: {condition: service_healthy}
+      api: { condition: service_healthy }
+      model: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-m", "praxis.worker_health"]
       interval: 30s
       timeout: 10s
       retries: 5
       start_period: 30s
+  # Phase 5: the only service that contacts a provider. Its own database login and the only
+  # connector credential; it reaches the provider over the isolated actions network, which the
+  # worker and the API are not on.
+  executor:
+    image: ${PRAXIS_CORE_IMAGE:?Set locally built core image}
+    pull_policy: never
+    env_file: executor.env
+    command: ["python", "-m", "praxis.executor"]
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 32
+    mem_limit: 192m
+    cpus: 0.25
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001"]
+    # Phase 6: egress is the executor's only route to Google and Telegram. No other service joins it,
+    # and the executor still checks every destination against its allowlist and refuses private
+    # addresses (praxis/egress.py).
+    networks: [private, actions, egress]
+    # Run exactly one executor: its claim lease assumes no second instance shares its executor id.
+    healthcheck:
+      test: ["CMD", "python", "-m", "praxis.executor", "health"]
+      interval: 30s
+      # A Python start that imports the application needs more than 10 s under 0.25 CPU (found in
+      # the release-08 upgrade, 2026-12-06).
+      timeout: 30s
+      retries: 3
+      start_period: 90s
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      simulator: { condition: service_healthy }
+  # Test-only provider simulator (it delivers nothing anywhere). No database, no edge route.
+  simulator:
+    image: ${PRAXIS_CORE_IMAGE:?Set locally built core image}
+    pull_policy: never
+    env_file: simulator.env
+    command: ["python", "-m", "praxis.simulator"]
+    restart: unless-stopped
+    read_only: true
+    user: "10001:10001"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 32
+    mem_limit: 128m
+    cpus: 0.25
+    tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,uid=10001,gid=10001"]
+    volumes: ["simulator:/var/lib/praxis-simulator"]
+    networks: [actions]
+    healthcheck:
+      test: ["CMD", "python", "-m", "praxis.simulator", "health"]
+      interval: 30s
+      timeout: 30s
+      retries: 5
+      start_period: 60s
   web:
     image: ${PRAXIS_IMAGE:?Set cached static edge image}
     pull_policy: never
@@ -114,9 +195,10 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ./headers.conf:/etc/nginx/headers.conf:ro
     tmpfs: ["/tmp:rw,noexec,nosuid,size=16m,uid=101,gid=101"]
-    networks: [edge]
+    # Its /api proxy reaches the API on gateway (nginx resolves the name when it starts).
+    networks: [edge, gateway]
     depends_on:
-      api: {condition: service_healthy}
+      api: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:8080/"]
       interval: 20s
@@ -126,12 +208,31 @@ networks:
   edge:
     driver: bridge
     ipam:
-      config: [{subnet: "${PRAXIS_SUBNET:?Set verified edge subnet}"}]
+      config: [{ subnet: "${PRAXIS_SUBNET:?Set verified edge subnet}" }]
   private:
     driver: bridge
     internal: true
     ipam:
-      config: [{subnet: "${PRAXIS_PRIVATE_SUBNET:?Set verified private subnet}"}]
+      config:
+        [{ subnet: "${PRAXIS_PRIVATE_SUBNET:?Set verified private subnet}" }]
+  actions:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        [{ subnet: "${PRAXIS_ACTIONS_SUBNET:?Set verified actions subnet}" }]
+  gateway:
+    driver: bridge
+    internal: true
+    ipam:
+      config:
+        [{ subnet: "${PRAXIS_GATEWAY_SUBNET:?Set verified gateway subnet}" }]
+  egress:
+    driver: bridge
+    ipam:
+      config:
+        [{ subnet: "${PRAXIS_EGRESS_SUBNET:?Set verified egress subnet}" }]
 volumes:
   database:
   models:
+  simulator:

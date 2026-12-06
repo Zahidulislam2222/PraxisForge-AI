@@ -1,0 +1,106 @@
+{
+  "version": "2026-12-06c",
+  "note": "Phase 5 simulator operations plus Phase 6 account connections. Gmail sends only to the private allowlist of owner-controlled recipients; Drive uploads only into the configured test folder. A change to any policy below needs a new version: approvals made under the old one stop executing.",
+  "operations": {
+    "send_message": {
+      "policyId": "send-message",
+      "policyVersion": "1",
+      "connections": [
+        "simulator-mail"
+      ],
+      "target": "recipient",
+      "targetPattern": "^[a-z0-9._%+-]{1,64}@example\\.test$",
+      "fields": {
+        "subject": {
+          "min": 1,
+          "max": 200,
+          "singleLine": true
+        },
+        "body": {
+          "min": 1,
+          "max": 5000
+        }
+      },
+      "evidence": {
+        "min": 1,
+        "max": 6
+      },
+      "approvalMinutes": 60
+    },
+    "update_crm_record": {
+      "policyId": "crm-update",
+      "policyVersion": "1",
+      "connections": [
+        "simulator-crm"
+      ],
+      "target": "resource",
+      "targetPattern": "^crm:[a-z]+/[A-Za-z0-9-]{1,64}$",
+      "fields": {
+        "stage": {
+          "min": 1,
+          "max": 40,
+          "singleLine": true
+        },
+        "next_step": {
+          "min": 1,
+          "max": 500
+        }
+      },
+      "evidence": {
+        "min": 1,
+        "max": 6
+      },
+      "approvalMinutes": 60
+    },
+    "send_email": {
+      "policyId": "send-email",
+      "policyVersion": "1",
+      "connections": [
+        "gmail"
+      ],
+      "target": "recipient",
+      "targetPattern": "^[A-Za-z0-9._%+-]{1,64}@[A-Za-z0-9.-]{1,190}\\.[A-Za-z]{2,24}$",
+      "privateAllowlist": true,
+      "fields": {
+        "subject": {
+          "min": 1,
+          "max": 200,
+          "singleLine": true
+        },
+        "body": {
+          "min": 1,
+          "max": 5000
+        }
+      },
+      "evidence": {
+        "min": 1,
+        "max": 6
+      },
+      "approvalMinutes": 60
+    },
+    "upload_file": {
+      "policyId": "drive-upload",
+      "policyVersion": "1",
+      "connections": [
+        "drive"
+      ],
+      "target": "resource",
+      "targetPattern": "^drive:folder/[A-Za-z0-9_-]{10,100}$",
+      "fields": {
+        "name": {
+          "min": 1,
+          "max": 120
+        },
+        "content": {
+          "min": 1,
+          "max": 20000
+        }
+      },
+      "evidence": {
+        "min": 1,
+        "max": 6
+      },
+      "approvalMinutes": 60
+    }
+  }
+}

@@ -21,6 +21,9 @@ def password_hash(password: str) -> str:
 
 
 def verify_password(password: str, stored: str) -> bool:
-    salt, expected = stored.split(":", 1)
+    # A malformed stored value is a failed check, never an exception (it would crash startup or 500 a login).
+    salt, separator, expected = stored.partition(":")
+    if not separator or not salt or not expected:
+        return False
     actual = hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1).hex()
     return hmac.compare_digest(actual, expected)

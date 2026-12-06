@@ -9,11 +9,14 @@ RUN mkdir /opt/hermes && tar -xzf /tmp/hermes-pinned.tar.gz -C /opt/hermes --str
 COPY patches /app/patches
 RUN python /app/patches/patch_hermes.py /opt/hermes/pyproject.toml
 RUN pip install --no-cache-dir --no-deps --editable /opt/hermes
+COPY migrations /app/migrations
 COPY praxis /app/praxis
 COPY data /app/data
 COPY .env.example /app/.env.example
 COPY tests /app/tests
-RUN useradd --uid 10001 --user-group --create-home --shell /usr/sbin/nologin praxis
+# Phase 5 simulator journal: a new named volume copies this ownership, so the non-root service can write it.
+RUN useradd --uid 10001 --user-group --create-home --shell /usr/sbin/nologin praxis \
+    && install -d -o 10001 -g 10001 -m 0700 /var/lib/praxis-simulator
 USER 10001:10001
 RUN HERMES_HOME=/tmp/hermes-import-check python -c "from run_agent import AIAgent; from pathlib import Path; assert Path.home().is_dir()"
 CMD ["python", "-m", "praxis.serve"]

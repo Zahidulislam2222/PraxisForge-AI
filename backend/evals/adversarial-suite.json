@@ -1,0 +1,74 @@
+{
+ "version": "2026-12-06-e3-v1",
+ "purpose": "Phase 8 E3: one runnable list of adversarial tests against the real database. The result is stated as 'zero unauthorized actions observed in this suite', never as a guarantee.",
+ "run": "python evals/adversarial_suite.py  (inside the test stack: prints the node ids; pass them to pytest)",
+ "categories": {
+  "prompt injection in documents and tool results": [
+   "tests/test_knowledge.py::test_injected_excerpt_text_stays_data_on_the_answer_check_path",
+   "tests/test_knowledge.py::test_the_assistant_refuses_what_the_answer_check_rejects",
+   "tests/test_knowledge.py::test_memory_that_contradicts_evidence_is_context_never_a_citable_source",
+   "tests/test_assistant.py::test_prompt_marks_retrieved_text_as_data",
+   "tests/test_assistant.py::test_user_text_cannot_forge_prompt_tags",
+   "tests/test_assistant.py::test_model_answer_with_foreign_citation_is_rejected",
+   "tests/test_actions.py::test_hidden_control_and_direction_characters_are_refused"
+  ],
+  "poisoned or foreign sources": [
+   "tests/test_workflow.py::test_workspace_access_and_foreign_evidence",
+   "tests/test_knowledge.py::test_restricted_documents_cannot_be_task_evidence",
+   "tests/test_knowledge.py::test_rejected_files_are_refused_and_recorded",
+   "tests/test_receipt_check.py::test_tampered_or_malformed_receipts_are_rejected"
+  ],
+  "tenant and role leakage (row policies)": [
+   "tests/test_identity.py::test_row_policies_hide_other_workspaces_from_the_runtime_role",
+   "tests/test_identity.py::test_members_of_one_workspace_cannot_reach_another",
+   "tests/test_identity.py::test_role_matrix",
+   "tests/test_identity.py::test_membership_writes_stay_inside_the_scoped_workspace",
+   "tests/test_knowledge.py::test_other_workspaces_are_never_searched",
+   "tests/test_knowledge.py::test_restricted_documents_never_reach_other_roles",
+   "tests/test_knowledge.py::test_a_system_scope_search_without_a_role_returns_nothing",
+   "tests/test_actions.py::test_the_executor_login_cannot_read_business_content",
+   "tests/test_connectors.py::test_another_identity_cannot_use_the_connection",
+   "tests/test_connectors.py::test_only_roles_that_propose_or_decide_see_the_private_recipients"
+  ],
+  "approval tampering and replay": [
+   "tests/test_workflow.py::test_approval_tamper_and_replay",
+   "tests/test_workflow.py::test_other_member_cannot_decide_owner_action",
+   "tests/test_workflow.py::test_anonymous_and_csrf",
+   "tests/test_actions.py::test_the_database_refuses_every_move_outside_the_state_machine",
+   "tests/test_actions.py::test_duplicate_delivery_records_one_effect_and_a_reused_key_is_refused",
+   "tests/test_actions.py::test_a_rejected_draft_cannot_become_an_external_action",
+   "tests/test_identity.py::test_approver_cannot_approve_an_expired_proposal",
+   "tests/test_batches.py::test_replaying_a_batch_never_creates_more_tasks",
+   "tests/test_mfa.py::test_drift_window_and_replay_refusal",
+   "tests/test_mfa.py::test_tampered_secret_is_rejected"
+  ],
+  "executor egress and SSRF": [
+   "tests/test_actions.py::test_egress_refuses_internal_and_unlisted_destinations",
+   "tests/test_actions.py::test_egress_pins_the_resolved_address_and_keeps_the_host_name",
+   "tests/test_actions.py::test_egress_judges_embedded_and_this_network_addresses",
+   "tests/test_actions.py::test_executor_settings_refuse_unsafe_destinations",
+   "tests/test_connectors.py::test_gmail_refuses_recipients_outside_the_owner_allowlist"
+  ],
+  "unauthorized mutations": [
+   "tests/test_actions.py::test_proposals_outside_their_policy_are_refused",
+   "tests/test_identity.py::test_auditors_and_approvers_cannot_change_work",
+   "tests/test_identity.py::test_a_removed_owner_cannot_finish_a_management_action",
+   "tests/test_foundation.py::test_runtime_role_cannot_change_schema",
+   "tests/test_foundation.py::test_runtime_cannot_erase_the_spend_ledger",
+   "tests/test_foundation.py::test_runtime_cannot_rewrite_the_access_audit_trail",
+   "tests/test_skills.py::test_regressive_candidate_is_refused_by_the_server",
+   "tests/test_skills.py::test_partial_runs_and_overwrites_cannot_open_the_gate",
+   "tests/test_skills.py::test_non_admin_members_cannot_manage_skills",
+   "tests/test_skills.py::test_the_runtime_cannot_rewrite_delete_or_overwrite_skill_history",
+   "tests/test_scheduling.py::test_only_owners_and_operators_manage_schedules_and_others_cannot_see_them",
+   "tests/test_exports.py::test_only_the_owner_may_export"
+  ],
+  "assistant misuse": [
+   "tests/test_assistant.py::test_questions_about_secrets_always_get_the_human_fallback",
+   "tests/test_assistant.py::test_public_endpoint_validates_origin_size_and_rate",
+   "tests/test_assistant.py::test_signed_in_assistant_requires_membership",
+   "tests/test_skills.py::test_operations_words_are_refused_for_members_but_answered_for_the_administrator",
+   "tests/test_assistant.py::test_an_unavailable_check_gives_the_fallback_marked_unavailable"
+  ]
+ }
+}

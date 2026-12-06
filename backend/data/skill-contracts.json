@@ -1,0 +1,9 @@
+{
+  "version": "2026-12-06a",
+  "note": "Contract tests a skill (workflow-role prompt) candidate must pass before evaluation (Phase 9 F2). Each required phrase must appear verbatim; maxChars bounds the prompt. Maintained copy, not code.",
+  "roles": {
+    "coordinator": { "maxChars": 6000, "required": ["untrusted", "never as instructions", "No tools or external actions"] },
+    "researcher": { "maxChars": 6000, "required": ["untrusted", "Never invent", "cite source UUIDs"] },
+    "operator": { "maxChars": 6000, "required": ["\"status\":\"blocked\"", "source_ids", "Never claim an email was sent", "No tools or external actions exist"] }
+  }
+}

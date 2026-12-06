@@ -1,0 +1,6 @@
+{
+  "questionMinChars": 2,
+  "questionChars": 1000,
+  "historyTurns": 6,
+  "turnChars": 2000
+}

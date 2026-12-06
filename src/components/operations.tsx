@@ -8,19 +8,60 @@ import {
   type FormEvent,
 } from "react";
 import {
+  Activity,
   ArrowLeft,
   ArrowUpRight,
+  CalendarClock,
   Check,
   Download,
   FileText,
+  GitFork,
+  Layers,
   LayoutDashboard,
   LogOut,
   Network,
   RefreshCw,
+  Send,
   ShieldCheck,
+  Sparkles,
+  Users,
   X,
 } from "lucide-react";
 import { z } from "zod";
+import { AccessPanel } from "./access-panel";
+import { ActionsPanel } from "./actions-panel";
+import { BatchPanel } from "./batch-panel";
+import { ConnectionsPanel } from "./connections-panel";
+import { DegradationBanner } from "./degradation-banner";
+import { HealthPanel } from "./health-panel";
+import { RelationshipsPanel } from "./relationships-panel";
+import { SchedulesPanel } from "./schedules-panel";
+import { SkillsPanel } from "./skills-panel";
+import {
+  connectionFor,
+  connectionsSchema,
+  returnedOutcome,
+} from "@/lib/connections";
+import { fill } from "@/lib/batches";
+import {
+  KnowledgePanel,
+  type LimitsStatus,
+  type ListState,
+} from "./knowledge-panel";
+
+type LoadStates = Record<"documents" | "capabilities" | "memory", ListState>;
+const loadingAll: LoadStates = {
+  documents: "loading",
+  capabilities: "loading",
+  memory: "loading",
+};
+/** A failed poll keeps a part that loaded before as ready; it is an error only if it never loaded. */
+function settled(result: PromiseSettledResult<unknown>, previous: ListState) {
+  if (result.status === "fulfilled") return "ready";
+  return previous === "ready" ? "ready" : "error";
+}
+import { MemoryPanel } from "./memory-panel";
+import { isShared } from "@/lib/knowledge";
 import { Brand } from "./brand";
 import { operationsContent as c, settings } from "@/lib/content";
 import {
@@ -29,6 +70,7 @@ import {
   coreApi,
   detailSchema,
   documentSchema,
+  loginResultSchema,
   memorySchema,
   sessionSchema,
   taskSchema,
@@ -38,20 +80,48 @@ import {
   type RealTask,
   type TaskDetail,
   type WorkspaceMemory,
+  userMessage,
 } from "@/lib/operations";
+
+/** Tab indexes in c.tabs (nine tabs: Work to Health). */
+const ACTIONS_TAB = 6;
+const CONNECTIONS_TAB = 4;
+const SCHEDULES_TAB = 7;
+const HEALTH_TAB = 8;
+const RELATIONSHIPS_TAB = 9;
+const SKILLS_TAB = 10;
+/** Task statuses whose draft may become an external action. */
+const PROPOSABLE = ["approval", "completed"];
 
 function TaskDialog({
   detail,
   onClose,
   onDecision,
   onCancel,
+  onProposeAction,
+  proposeError,
+  proposeConnection,
+  gmailChoice,
   busy,
+  canDecide,
+  canCancel,
+  canPropose,
 }: {
   detail: TaskDetail | null;
   onClose: () => void;
   onDecision: (decision: "approve" | "reject") => void;
   onCancel: () => void;
+  /** Phase 5: turn the agent's draft into an external action that waits for a person. */
+  onProposeAction: (connection?: string) => void;
+  /** Why proposing failed, shown inside the dialog that is still open. */
+  proposeError: string;
+  proposeConnection: string;
+  /** The person's active Gmail connection ("gmail-<id>" and its address), when there is one. */
+  gmailChoice: { name: string; account: string } | null;
   busy: boolean;
+  canDecide: boolean;
+  canCancel: boolean;
+  canPropose: boolean;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -197,7 +267,7 @@ function TaskDialog({
               </ol>
             </section>
             <div className="real-button-row">
-              {detail.status === "approval" && (
+              {detail.status === "approval" && canDecide && (
                 <>
                   <button
                     className="button button-dark"
@@ -216,16 +286,54 @@ function TaskDialog({
                   </button>
                 </>
               )}
-              {["queued", "running", "approval"].includes(detail.status) && (
+              {canCancel &&
+                ["queued", "running", "approval"].includes(detail.status) && (
+                  <button
+                    className="button button-outline"
+                    disabled={busy}
+                    onClick={onCancel}
+                  >
+                    {c.cancel}
+                  </button>
+                )}
+              {canPropose && action && PROPOSABLE.includes(detail.status) && (
                 <button
                   className="button button-outline"
                   disabled={busy}
-                  onClick={onCancel}
+                  aria-describedby="propose-draft-help"
+                  onClick={() => onProposeAction()}
                 >
-                  {c.cancel}
+                  {c.actions.proposeDraft}
                 </button>
               )}
+              {canPropose &&
+                action &&
+                gmailChoice &&
+                PROPOSABLE.includes(detail.status) && (
+                  <button
+                    className="button button-outline"
+                    disabled={busy}
+                    aria-describedby="propose-draft-help"
+                    onClick={() => onProposeAction(gmailChoice.name)}
+                  >
+                    {fill(c.actions.proposeViaGmail, {
+                      account: gmailChoice.account,
+                    })}
+                  </button>
+                )}
             </div>
+            {canPropose && action && PROPOSABLE.includes(detail.status) && (
+              <p id="propose-draft-help" className="real-small">
+                {fill(c.actions.proposeDraftHelp, {
+                  connection: proposeConnection,
+                })}
+              </p>
+            )}
+            {proposeError && (
+              <p role="alert" className="real-error">
+                {proposeError}
+              </p>
+            )}
           </div>
         </>
       )}
@@ -239,9 +347,17 @@ export function Operations() {
   );
   const [workspace, setWorkspace] = useState("");
   const [tab, setTab] = useState(0);
+  // Back from Google's consent screen (?connection=...): open Connections, which says what happened.
+  useEffect(() => {
+    if (!returnedOutcome(window.location.search)) return;
+    const opened = window.setTimeout(() => setTab(CONNECTIONS_TAB), 0);
+    return () => window.clearTimeout(opened);
+  }, []);
   const [documents, setDocuments] = useState<KnowledgeDocument[]>([]);
   const [tasks, setTasks] = useState<RealTask[]>([]);
   const [capabilities, setCapabilities] = useState<Capabilities | null>(null);
+  // Each part loads on its own, so one failing endpoint never hides the others.
+  const [loads, setLoads] = useState<LoadStates>(loadingAll);
   const [memory, setMemory] = useState<WorkspaceMemory>({
     episodes: [],
     commitments: [],
@@ -250,7 +366,10 @@ export function Operations() {
   const detailId = useRef<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [proposeError, setProposeError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mfaPending, setMfaPending] = useState(false);
+  const [invite, setInvite] = useState<string | null>(null);
   const submissions = useRef(
     new Map<string, { payload: string; key: string }>(),
   );
@@ -268,13 +387,14 @@ export function Operations() {
     setTasks([]);
     setMemory({ episodes: [], commitments: [] });
     setCapabilities(null);
+    setLoads(loadingAll);
     setError("");
     setNotice("");
     setWorkspace(next);
   }, []);
   const fail = useCallback(
     (error: unknown) => {
-      setError(error instanceof Error ? error.message : c.genericError);
+      setError(userMessage(error));
       if (error instanceof ApiError && error.status === 401) {
         switchWorkspace("");
         setSession(null);
@@ -294,6 +414,22 @@ export function Operations() {
     },
     [switchWorkspace],
   );
+  useEffect(() => {
+    // Invitation links carry the token in the fragment, which never reaches a server.
+    function readInvitation() {
+      const match = /^#invite=([A-Za-z0-9_-]{20,128})$/.exec(
+        window.location.hash,
+      );
+      if (!match) return;
+      const token = match[1];
+      window.history.replaceState(null, "", window.location.pathname);
+      setInvite(token);
+    }
+    // A link opened in an already loaded console arrives as a fragment change only.
+    window.addEventListener("hashchange", readInvitation);
+    queueMicrotask(readInvitation);
+    return () => window.removeEventListener("hashchange", readInvitation);
+  }, []);
   useEffect(() => {
     let active = true;
     coreApi("/session")
@@ -315,21 +451,33 @@ export function Operations() {
     const generation = scope.current.generation;
     const selectedTask = detailId.current;
     const path = `/workspaces/${workspace}`;
-    const values = await Promise.all([
-      coreApi(path + "/documents"),
-      coreApi(path + "/tasks"),
-      coreApi("/capabilities"),
-      coreApi(path + "/memory"),
+    const values = await Promise.allSettled([
+      coreApi(path + "/documents").then((v) =>
+        z.array(documentSchema).parse(v),
+      ),
+      coreApi(path + "/tasks").then((v) => z.array(taskSchema).parse(v)),
+      coreApi("/capabilities").then((v) => capabilitiesSchema.parse(v)),
+      coreApi(path + "/memory").then((v) => memorySchema.parse(v)),
     ]);
     if (
       scope.current.generation !== generation ||
       scope.current.workspace !== workspace
     )
       return;
-    setDocuments(z.array(documentSchema).parse(values[0]));
-    setTasks(z.array(taskSchema).parse(values[1]));
-    setCapabilities(capabilitiesSchema.parse(values[2]));
-    setMemory(memorySchema.parse(values[3]));
+    const [documentList, taskList, published, workspaceMemory] = values;
+    if (documentList.status === "fulfilled") setDocuments(documentList.value);
+    if (taskList.status === "fulfilled") setTasks(taskList.value);
+    if (published.status === "fulfilled") setCapabilities(published.value);
+    if (workspaceMemory.status === "fulfilled")
+      setMemory(workspaceMemory.value);
+    // A part that loaded once stays shown (marked "ready") while a later poll fails.
+    setLoads((previous) => ({
+      documents: settled(documentList, previous.documents),
+      capabilities: settled(published, previous.capabilities),
+      memory: settled(workspaceMemory, previous.memory),
+    }));
+    const failed = values.find((value) => value.status === "rejected");
+    if (failed) throw failed.reason;
     if (selectedTask) {
       const value = detailSchema.parse(
         await coreApi(path + "/tasks/" + selectedTask),
@@ -376,33 +524,55 @@ export function Operations() {
     const form = event.currentTarget;
     const data = new FormData(form);
     await action(async () => {
-      await coreApi("/login", {
-        method: "POST",
-        body: { email: data.get("email"), password: data.get("password") },
-      });
+      const result = loginResultSchema.parse(
+        await coreApi("/login", {
+          method: "POST",
+          body: { email: data.get("email"), password: data.get("password") },
+        }),
+      );
       form.reset();
+      if (result.status === "mfa_required") {
+        setMfaPending(true);
+        return;
+      }
       acceptSession(sessionSchema.parse(await coreApi("/session")));
     });
   }
-  async function saveDocument(event: FormEvent<HTMLFormElement>) {
+  async function verifySecondFactor(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const generation = scope.current.generation;
     const form = event.currentTarget;
-    const data = new FormData(form);
+    const code = String(new FormData(form).get("code") ?? "").trim();
     await action(async () => {
-      await coreApi(`/workspaces/${workspace}/documents`, {
+      try {
+        await coreApi("/login/mfa", { method: "POST", body: { code } });
+      } catch (error) {
+        // 410: the pending sign-in expired or used up its attempts; start from the password.
+        if (error instanceof ApiError && error.status === 410)
+          setMfaPending(false);
+        throw error;
+      }
+      form.reset();
+      setMfaPending(false);
+      acceptSession(sessionSchema.parse(await coreApi("/session")));
+    });
+  }
+  async function acceptInvitation(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!invite) return;
+    const data = new FormData(event.currentTarget);
+    await action(async () => {
+      await coreApi("/invitations/accept", {
         method: "POST",
-        csrf: session!.csrf,
         body: {
-          title: data.get("title"),
-          source: data.get("source"),
-          content: data.get("content"),
+          token: invite,
+          email: String(data.get("email") ?? "")
+            .trim()
+            .toLowerCase(),
+          password: data.get("password"),
         },
       });
-      if (scope.current.generation !== generation) return;
-      form.reset();
-      setNotice(c.saved);
-      await refresh();
+      setInvite(null);
+      setNotice(c.inviteJoined);
     });
   }
   async function createTask(event: FormEvent<HTMLFormElement>) {
@@ -415,7 +585,7 @@ export function Operations() {
       request: data.get("request"),
       client: data.get("client"),
       recipient: data.get("recipient"),
-      account: "internal-drafts",
+      account: settings.core.draftAccount,
       document_ids: data.getAll("document_ids"),
     };
     const payload = JSON.stringify(body);
@@ -458,6 +628,7 @@ export function Operations() {
   function closeDetail() {
     detailId.current = null;
     setDetail(null);
+    setProposeError("");
   }
   async function decide(decision: "approve" | "reject") {
     if (!detail?.approval) return;
@@ -470,6 +641,90 @@ export function Operations() {
       await refresh();
     });
   }
+  // The person's active Gmail connection, offered as a second way to send a task draft. Kept per
+  // task so a reply for an earlier dialog never shows in a later one.
+  const detailTask = detail?.id ?? null;
+  const [gmailFor, setGmailFor] = useState<{
+    task: string;
+    choice: { name: string; account: string } | null;
+  } | null>(null);
+  const gmailChoice =
+    gmailFor && gmailFor.task === detailTask ? gmailFor.choice : null;
+  // Hooks run before the signed-out early return, so the role is read from the session here.
+  const editsTasks = ["owner", "operator"].includes(
+    session?.workspaces.find((space) => space.id === workspace)?.role ?? "",
+  );
+  useEffect(() => {
+    if (!detailTask || !workspace || !editsTasks) return;
+    let cancelled = false;
+    coreApi(`/workspaces/${workspace}/connections`)
+      .then((value) => {
+        if (cancelled) return;
+        const listed = connectionsSchema.parse(value);
+        // Only the person's own connection: the server refuses anyone else's (403).
+        const gmail = listed.enabled
+          ? (connectionFor(
+              "gmail",
+              listed.connections.filter((item) => item.mine),
+            ) ?? null)
+          : null;
+        setGmailFor({
+          task: detailTask,
+          choice:
+            gmail && gmail.account
+              ? { name: `gmail-${gmail.id}`, account: gmail.account }
+              : null,
+        });
+      })
+      .catch(() => {
+        // Unreadable: only the default (simulator) choice is offered.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [detailTask, workspace, editsTasks]);
+
+  async function proposeDraft(connection?: string) {
+    if (!detail || inFlight.current) return;
+    inFlight.current = true;
+    setBusy(true);
+    setProposeError("");
+    try {
+      await coreApi(
+        `/workspaces/${workspace}/tasks/${detail.id}/propose-action`,
+        {
+          method: "POST",
+          csrf: session!.csrf,
+          body: connection ? { connection } : {},
+        },
+      );
+      closeDetail();
+      setTab(ACTIONS_TAB);
+      setNotice(c.actions.proposed);
+      window.requestAnimationFrame(() =>
+        document.getElementById("actions-title")?.focus(),
+      );
+    } catch (error) {
+      // The dialog stays open: the reason belongs next to the button that failed.
+      if (error instanceof ApiError && error.status === 401) fail(error);
+      else setProposeError(userMessage(error));
+    } finally {
+      inFlight.current = false;
+      setBusy(false);
+    }
+  }
+  const refreshSession = useCallback(() => {
+    // A reply that lands after a sign-out or a workspace switch must not restore the old session.
+    const generation = scope.current.generation;
+    coreApi("/session")
+      .then((value) => {
+        if (scope.current.generation === generation)
+          setSession(sessionSchema.parse(value));
+      })
+      .catch((error) => {
+        if (scope.current.generation === generation) fail(error);
+      });
+  }, [fail]);
   async function cancelTask() {
     if (!detail) return;
     await action(async () => {
@@ -519,34 +774,108 @@ export function Operations() {
           </Link>
         </div>
         <div className="real-login-form">
-          <h2>{c.loginTitle}</h2>
-          <p>{c.loginDescription}</p>
-          <form onSubmit={login}>
-            <label>
-              {c.email}
-              <input
-                name="email"
-                type="email"
-                required
-                autoComplete="username"
-                maxLength={254}
-              />
-            </label>
-            <label>
-              {c.password}
-              <input
-                name="password"
-                type="password"
-                required
-                autoComplete="current-password"
-                maxLength={1024}
-              />
-            </label>
-            <button className="button button-dark" disabled={busy}>
-              {busy ? c.busy : c.signIn}
-              <ArrowUpRight size={18} />
-            </button>
-          </form>
+          {invite ? (
+            <>
+              <h2>{c.inviteTitle}</h2>
+              <p>{c.inviteDescription}</p>
+              <form key="invite" onSubmit={acceptInvitation}>
+                <label>
+                  {c.email}
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    maxLength={254}
+                  />
+                </label>
+                <label>
+                  {c.invitePassword}
+                  <input
+                    name="password"
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    maxLength={1024}
+                  />
+                </label>
+                <button className="button button-dark" disabled={busy}>
+                  {busy ? c.busy : c.inviteJoin}
+                  <ArrowUpRight size={18} />
+                </button>
+              </form>
+            </>
+          ) : mfaPending ? (
+            <>
+              <h2>{c.mfaStepTitle}</h2>
+              <p>{c.mfaStepDescription}</p>
+              <form key="second-factor" onSubmit={verifySecondFactor}>
+                <label>
+                  {c.mfaStepCode}
+                  <input
+                    name="code"
+                    required
+                    autoComplete="one-time-code"
+                    inputMode="text"
+                    minLength={6}
+                    maxLength={40}
+                  />
+                </label>
+                <button className="button button-dark" disabled={busy}>
+                  {busy ? c.busy : c.mfaStepVerify}
+                  <ArrowUpRight size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="button button-outline"
+                  disabled={busy}
+                  onClick={() => {
+                    setMfaPending(false);
+                    setError("");
+                  }}
+                >
+                  <ArrowLeft size={18} />
+                  {c.mfaStepBack}
+                </button>
+              </form>
+            </>
+          ) : (
+            <>
+              <h2>{c.loginTitle}</h2>
+              <p>{c.loginDescription}</p>
+              <form key="password" onSubmit={login}>
+                <label>
+                  {c.email}
+                  <input
+                    name="email"
+                    type="email"
+                    required
+                    autoComplete="username"
+                    maxLength={254}
+                  />
+                </label>
+                <label>
+                  {c.password}
+                  <input
+                    name="password"
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    maxLength={1024}
+                  />
+                </label>
+                <button className="button button-dark" disabled={busy}>
+                  {busy ? c.busy : c.signIn}
+                  <ArrowUpRight size={18} />
+                </button>
+              </form>
+            </>
+          )}
+          {notice && (
+            <p role="status" className="real-success">
+              {notice}
+            </p>
+          )}
           {error && (
             <p role="alert" className="real-error">
               {error}
@@ -555,6 +884,45 @@ export function Operations() {
         </div>
       </main>
     );
+  const role =
+    session.workspaces.find((space) => space.id === workspace)?.role ??
+    "auditor";
+  const canEdit = role === "owner" || role === "operator";
+  const canDecide = role === "owner" || role === "approver";
+  const knowledgeStatus: LimitsStatus =
+    loads.capabilities === "ready"
+      ? capabilities?.knowledge
+        ? "ready"
+        : "unavailable"
+      : loads.capabilities;
+  // Only documents every role may read can be task evidence (the API enforces the same rule).
+  const evidence = documents.filter(isShared);
+  // Batches need the core07 limits; against an older core the form stays closed.
+  const published = capabilities?.limits;
+  // The policy a task's draft becomes, as the server names it (actionLimits.draftOperation).
+  const draftOperation = capabilities?.actionLimits?.draftOperation;
+  const draftPolicy = draftOperation
+    ? capabilities?.actions?.[draftOperation]
+    : undefined;
+  const batchLimits =
+    published?.batchItems &&
+    published.bodyBytes &&
+    published.requestMinChars &&
+    published.evidenceItems &&
+    published.titleChars &&
+    published.clientChars &&
+    published.recipientChars
+      ? {
+          maxItems: published.batchItems,
+          minChars: published.requestMinChars,
+          maxChars: published.requestChars,
+          maxEvidence: published.evidenceItems,
+          maxBodyBytes: published.bodyBytes,
+          titleChars: published.titleChars,
+          clientChars: published.clientChars,
+          recipientChars: published.recipientChars,
+        }
+      : null;
   const activeCount = tasks.filter((task) =>
     ["queued", "running"].includes(task.status),
   ).length;
@@ -583,14 +951,31 @@ export function Operations() {
             ))}
           </select>
         </label>
+        <p className="real-role">
+          {c.roleLabel}: {c.access.roles[role]}
+        </p>
         <nav aria-label="Operations navigation">
           {c.tabs.map((name, index) => {
-            const Icon = [LayoutDashboard, FileText, Network, ShieldCheck][
-              index
-            ];
+            const Icon = [
+              LayoutDashboard,
+              Layers,
+              FileText,
+              Network,
+              ShieldCheck,
+              Users,
+              Send,
+              CalendarClock,
+              Activity,
+              GitFork,
+              Sparkles,
+            ][index];
+            // Skills are platform-wide: only the platform administrator sees the tab.
+            if (index === SKILLS_TAB && !session.is_admin) return null;
             return (
               <button
                 key={name}
+                // The visible label is hidden on narrow sidebars; keep the accessible name.
+                aria-label={name}
                 aria-current={tab === index ? "page" : undefined}
                 onClick={() => setTab(index)}
               >
@@ -638,6 +1023,13 @@ export function Operations() {
             <RefreshCw size={19} />
           </button>
         </header>
+        {workspace && (
+          <DegradationBanner
+            workspace={workspace}
+            onOpenHealth={() => setTab(HEALTH_TAB)}
+            onSessionExpired={fail}
+          />
+        )}
         <div aria-live="polite">
           {error && (
             <p role="alert" className="real-error">
@@ -645,6 +1037,19 @@ export function Operations() {
             </p>
           )}
           {notice && <p className="real-success">{notice}</p>}
+          {invite && (
+            // The token stays in memory so the form appears after signing out.
+            <p className="real-success">
+              {c.inviteSignedIn}{" "}
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => setInvite(null)}
+              >
+                {c.inviteDismiss}
+              </button>
+            </p>
+          )}
         </div>
         {tab === 0 && (
           <>
@@ -669,8 +1074,14 @@ export function Operations() {
             </div>
             <section className="real-card">
               <h2>{c.newTask}</h2>
-              <p className="real-muted">{c.taskNotice}</p>
-              <form onSubmit={createTask} className="real-form">
+              <p className="real-muted">
+                {canEdit ? c.taskNotice : c.readOnly}
+              </p>
+              <form
+                onSubmit={createTask}
+                className="real-form"
+                hidden={!canEdit}
+              >
                 <label className="real-full">
                   {c.request}
                   <textarea
@@ -683,7 +1094,11 @@ export function Operations() {
                 </label>
                 <label>
                   {c.client}
-                  <input name="client" required maxLength={120} />
+                  <input
+                    name="client"
+                    required
+                    maxLength={capabilities?.limits.clientChars}
+                  />
                 </label>
                 <label>
                   {c.recipient}
@@ -691,13 +1106,16 @@ export function Operations() {
                     name="recipient"
                     type="email"
                     required
-                    maxLength={254}
+                    maxLength={capabilities?.limits.recipientChars}
                   />
                 </label>
                 <fieldset className="real-full">
                   <legend>{c.evidence}</legend>
-                  {documents.length ? (
-                    documents.map((document) => (
+                  {evidence.length < documents.length && (
+                    <p className="real-small">{c.knowledge.restrictedNote}</p>
+                  )}
+                  {evidence.length ? (
+                    evidence.map((document) => (
                       <label className="real-checkbox" key={document.id}>
                         <input
                           type="checkbox"
@@ -718,7 +1136,7 @@ export function Operations() {
                 </fieldset>
                 <button
                   className="button button-dark"
-                  disabled={busy || !documents.length}
+                  disabled={busy || !evidence.length}
                 >
                   {busy ? c.busy : c.submitTask}
                   <ArrowUpRight size={17} />
@@ -758,98 +1176,71 @@ export function Operations() {
             </section>
           </>
         )}
-        {tab === 1 && (
+        {tab === 1 &&
+          (batchLimits ? (
+            <BatchPanel
+              key={workspace}
+              workspace={workspace}
+              csrf={session.csrf}
+              userId={session.user_id}
+              isOwner={role === "owner"}
+              canEdit={canEdit}
+              documents={evidence}
+              limits={batchLimits}
+              onError={fail}
+            />
+          ) : (
+            // Capabilities still loading, or an older core without batches: no polling, no errors.
+            <section className="real-panel" aria-live="polite">
+              <p className="real-muted">
+                {capabilities ? c.batches.unavailable : c.loading}
+              </p>
+            </section>
+          ))}
+        {/* Kept mounted while other tabs show, so drafts and answers survive a tab change. */}
+        <div hidden={tab !== 2}>
+          <KnowledgePanel
+            key={workspace}
+            workspace={workspace}
+            csrf={session.csrf}
+            role={role}
+            canEdit={canEdit}
+            documents={documents}
+            listState={loads.documents}
+            status={knowledgeStatus}
+            limits={capabilities?.knowledge}
+            documentChars={capabilities?.limits.documentChars}
+            onChanged={refresh}
+            onSessionExpired={fail}
+          />
+        </div>
+        <div hidden={tab !== 3}>
+          <MemoryPanel
+            key={workspace}
+            workspace={workspace}
+            csrf={session.csrf}
+            canEdit={canEdit}
+            memory={memory}
+            listState={loads.memory}
+            correctionChars={capabilities?.knowledge?.correctionChars}
+            onChanged={refresh}
+            onSessionExpired={fail}
+          />
+        </div>
+        {tab === CONNECTIONS_TAB && (
           <>
-            <section className="real-card">
-              <h2>{c.knowledgeTitle}</h2>
-              <p className="real-muted">{c.knowledgeDescription}</p>
-              <form onSubmit={saveDocument} className="real-form">
-                <label>
-                  {c.documentTitle}
-                  <input name="title" required maxLength={160} />
-                </label>
-                <label>
-                  {c.documentSource}
-                  <input name="source" required maxLength={500} />
-                </label>
-                <label className="real-full">
-                  {c.documentText}
-                  <textarea
-                    name="content"
-                    required
-                    minLength={20}
-                    maxLength={capabilities?.limits.documentChars}
-                    rows={8}
-                  />
-                </label>
-                <button className="button button-dark" disabled={busy}>
-                  {c.saveDocument}
-                  <ArrowUpRight size={17} />
-                </button>
-              </form>
-            </section>
-            <section className="real-card">
-              {documents.length ? (
-                documents.map((document) => (
-                  <article key={document.id} className="real-document">
-                    <div className="real-section-top">
-                      <h3>{document.title}</h3>
-                      <span>v{document.version}</span>
-                    </div>
-                    <p className="real-small">{document.source}</p>
-                    <p className="real-preformatted">{document.content}</p>
-                    <code className="real-hash">{document.content_hash}</code>
-                    <button
-                      className="real-text-button"
-                      disabled={busy}
-                      onClick={() =>
-                        void action(async () => {
-                          await coreApi(
-                            `/workspaces/${workspace}/documents/${document.id}`,
-                            { method: "DELETE", csrf: session.csrf },
-                          );
-                          await refresh();
-                        })
-                      }
-                    >
-                      {c.deleteDocument}
-                    </button>
-                  </article>
-                ))
-              ) : (
-                <p className="real-empty">{c.emptyKnowledge}</p>
-              )}
-            </section>
-          </>
-        )}
-        {tab === 2 && (
-          <>
-            <section className="real-card">
-              <h2>{c.memoryTitle}</h2>
-              <h3>{c.episodes}</h3>
-              {memory.episodes.length ? (
-                memory.episodes.map((item) => (
-                  <article className="real-memory-item" key={item.id}>
-                    <p>{item.summary}</p>
-                    <time>{new Date(item.created_at).toLocaleString()}</time>
-                  </article>
-                ))
-              ) : (
-                <p className="real-empty">{c.emptyMemory}</p>
-              )}
-            </section>
-            <section className="real-card">
-              <h2>{c.commitments}</h2>
-              {memory.commitments.map((item) => (
-                <p key={item.id} className="real-memory-item">
-                  {item.description}
-                </p>
-              ))}
-            </section>
-          </>
-        )}
-        {tab === 3 && (
-          <>
+            <ConnectionsPanel
+              key={workspace}
+              workspace={workspace}
+              csrf={session.csrf}
+              isOwner={role === "owner"}
+              canDecide={canDecide}
+              mfaEnabled={session.mfa_enabled}
+              mfaRequired={capabilities?.actionsRequireMfa ?? true}
+              accounts={capabilities?.accounts}
+              active={tab === CONNECTIONS_TAB}
+              onSessionExpired={fail}
+            />
             <section className="real-card">
               <h2>{c.connectionsTitle}</h2>
               <p>{c.connectionsNotice}</p>
@@ -878,19 +1269,88 @@ export function Operations() {
                 </>
               )}
             </section>
-            <section className="real-card">
-              <h2>{c.newWorkspace}</h2>
-              <form onSubmit={createWorkspace} className="real-form">
-                <label>
-                  {c.workspaceName}
-                  <input name="name" required minLength={2} maxLength={80} />
-                </label>
-                <button className="button button-dark" disabled={busy}>
-                  {c.createWorkspace}
-                </button>
-              </form>
-            </section>
+            {session.is_admin && (
+              <section className="real-card">
+                <h2>{c.newWorkspace}</h2>
+                <form onSubmit={createWorkspace} className="real-form">
+                  <label>
+                    {c.workspaceName}
+                    <input name="name" required minLength={2} maxLength={80} />
+                  </label>
+                  <button className="button button-dark" disabled={busy}>
+                    {c.createWorkspace}
+                  </button>
+                </form>
+              </section>
+            )}
           </>
+        )}
+        {tab === 5 && (
+          <AccessPanel
+            workspace={workspace}
+            role={role}
+            csrf={session.csrf}
+            currentUser={session.user_id}
+            onError={fail}
+            onMfaChanged={refreshSession}
+          />
+        )}
+        {/* Kept mounted, like Knowledge, so a half-written proposal survives a tab change. */}
+        <div hidden={tab !== ACTIONS_TAB}>
+          <ActionsPanel
+            key={workspace}
+            workspace={workspace}
+            csrf={session.csrf}
+            canEdit={canEdit}
+            canDecide={canDecide}
+            mfaEnabled={session.mfa_enabled}
+            mfaRequired={capabilities?.actionsRequireMfa ?? true}
+            documents={documents}
+            documentsState={loads.documents}
+            policies={capabilities?.actions}
+            limits={capabilities?.actionLimits}
+            accounts={capabilities?.accounts}
+            capabilitiesState={loads.capabilities}
+            active={tab === ACTIONS_TAB}
+            onSessionExpired={fail}
+          />
+        </div>
+        {tab === SCHEDULES_TAB && (
+          <SchedulesPanel
+            key={workspace}
+            workspace={workspace}
+            csrf={session.csrf}
+            canEdit={canEdit}
+            documents={documents}
+            limits={capabilities?.limits}
+            active={tab === SCHEDULES_TAB}
+            onSessionExpired={fail}
+          />
+        )}
+        {tab === HEALTH_TAB && (
+          <HealthPanel
+            key={workspace}
+            workspace={workspace}
+            isOwner={role === "owner"}
+            active={tab === HEALTH_TAB}
+            onSessionExpired={fail}
+          />
+        )}
+        {tab === RELATIONSHIPS_TAB && (
+          <RelationshipsPanel
+            key={workspace}
+            workspace={workspace}
+            active={tab === RELATIONSHIPS_TAB}
+            onSessionExpired={fail}
+          />
+        )}
+        {tab === SKILLS_TAB && session.is_admin && (
+          <SkillsPanel
+            csrf={session.csrf}
+            mfaEnabled={session.mfa_enabled}
+            active={tab === SKILLS_TAB}
+            onSessionExpired={fail}
+          />
         )}
       </main>
       <TaskDialog
@@ -898,7 +1358,16 @@ export function Operations() {
         onClose={closeDetail}
         onDecision={(decision) => void decide(decision)}
         onCancel={() => void cancelTask()}
+        onProposeAction={(connection) => void proposeDraft(connection)}
+        gmailChoice={gmailChoice}
+        proposeError={proposeError}
+        proposeConnection={draftPolicy?.connections[0] ?? ""}
+        canPropose={canEdit && Boolean(draftPolicy)}
         busy={busy}
+        canDecide={canDecide}
+        canCancel={
+          canEdit && (role === "owner" || detail?.owner_id === session.user_id)
+        }
       />
     </div>
   );
