@@ -31,27 +31,12 @@ def main() -> None:
     values["PRAXIS_MODEL_ID"] = os.environ["CI_MODEL_ID"]
     fields = set(Settings.model_fields) | set(BootstrapSettings.model_fields) | set(MigrationSettings.model_fields)
     environment = {key: value for key, value in values.items() if key.removeprefix("PRAXIS_").lower() in fields}
-    Settings(
-        **{
-            key.removeprefix("PRAXIS_").lower(): json.loads(value) if key == "PRAXIS_ALLOWED_HOSTS" else value
-            for key, value in environment.items()
-            if key.removeprefix("PRAXIS_").lower() in Settings.model_fields
-        }
-    )
-    BootstrapSettings(
-        **{
-            key.removeprefix("PRAXIS_").lower(): value
-            for key, value in environment.items()
-            if key.removeprefix("PRAXIS_").lower() in BootstrapSettings.model_fields
-        }
-    )
-    MigrationSettings(
-        **{
-            key.removeprefix("PRAXIS_").lower(): value
-            for key, value in environment.items()
-            if key.removeprefix("PRAXIS_").lower() in MigrationSettings.model_fields
-        }
-    )
+    # Validate exactly as the services load them: from environment variables, so JSON-valued settings
+    # (lists, objects) are parsed by pydantic-settings the same way as in a deployment.
+    os.environ.update(environment)
+    Settings()
+    BootstrapSettings()
+    MigrationSettings()
     if any(urlsplit(environment[key]).path != "/praxis_qa" for key in ("PRAXIS_DATABASE_URL", "PRAXIS_MIGRATION_DATABASE_URL")):
         raise RuntimeError("Production database URLs are forbidden")
     if any("\n" in key + value or "\r" in key + value for key, value in environment.items()):
