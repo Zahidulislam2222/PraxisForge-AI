@@ -1,11 +1,13 @@
 """Export typed, synthetic test settings on an ephemeral GitHub runner only."""
 
-import json
 import os
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
 from praxis.settings import BootstrapSettings, MigrationSettings, Settings
+
+
+IMAGE_DATA = "/app/data/"
 
 
 def main() -> None:
@@ -36,6 +38,9 @@ def main() -> None:
     # Every PRAXIS_ key of the public example, as the local test stack loads it (env_file): the suite also
     # reads executor, simulator and brain settings, not only the three classes validated below.
     environment = {key: value for key, value in values.items() if key.startswith("PRAXIS_")}
+    # Some example paths are the image layout (/app/data, what a release copies into production); on the
+    # runner the same files are in the checkout, as the local test stack mounts them at /app/data.
+    environment = {key: "backend/data/" + value.removeprefix(IMAGE_DATA) if value.startswith(IMAGE_DATA) else value for key, value in environment.items()}
     # Validate exactly as the services load them: from environment variables, so JSON-valued settings
     # (lists, objects) are parsed by pydantic-settings the same way as in a deployment.
     os.environ.update(environment)
