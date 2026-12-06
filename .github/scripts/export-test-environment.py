@@ -29,15 +29,20 @@ def main() -> None:
     values["PRAXIS_DATABASE_URL"] = f"postgresql://{runtime_user}:{runtime_password}@{host}:{port}/{name}"
     values["PRAXIS_DB_RUNTIME_ROLE"] = os.environ["CI_RUNTIME_DB_USER"]
     values["PRAXIS_MODEL_ID"] = os.environ["CI_MODEL_ID"]
-    fields = set(Settings.model_fields) | set(BootstrapSettings.model_fields) | set(MigrationSettings.model_fields)
-    environment = {key: value for key, value in values.items() if key.removeprefix("PRAXIS_").lower() in fields}
+    # The executor login from the example, pointed at the same disposable QA database (tests derive the
+    # real executor connection from the runtime URL; this only has to be a valid, QA-only value).
+    executor = urlsplit(values["PRAXIS_EXECUTOR_DATABASE_URL"])
+    values["PRAXIS_EXECUTOR_DATABASE_URL"] = f"postgresql://{executor.username}:{executor.password}@{host}:{port}/{name}"
+    # Every PRAXIS_ key of the public example, as the local test stack loads it (env_file): the suite also
+    # reads executor, simulator and brain settings, not only the three classes validated below.
+    environment = {key: value for key, value in values.items() if key.startswith("PRAXIS_")}
     # Validate exactly as the services load them: from environment variables, so JSON-valued settings
     # (lists, objects) are parsed by pydantic-settings the same way as in a deployment.
     os.environ.update(environment)
     Settings()
     BootstrapSettings()
     MigrationSettings()
-    if any(urlsplit(environment[key]).path != "/praxis_qa" for key in ("PRAXIS_DATABASE_URL", "PRAXIS_MIGRATION_DATABASE_URL")):
+    if any(urlsplit(environment[key]).path != "/praxis_qa" for key in ("PRAXIS_DATABASE_URL", "PRAXIS_MIGRATION_DATABASE_URL", "PRAXIS_EXECUTOR_DATABASE_URL")):
         raise RuntimeError("Production database URLs are forbidden")
     if any("\n" in key + value or "\r" in key + value for key, value in environment.items()):
         raise RuntimeError("CI environment entries must be single-line")
